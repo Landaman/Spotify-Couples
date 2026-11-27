@@ -11,14 +11,12 @@
 		TopListensListeners,
 		TopListensDateRanges,
 		findTopListensDateRange,
-		isTopListensCategory,
 		isTopListensListener,
-		parseTopListensCategory,
 		parseTopListensListener,
 		ShowPartnerSearchParameter
 	} from './shared';
 	import { goto } from '$app/navigation';
-	import TopListensCard from './components/top-listens/top-listens-card.svelte';
+	import TopListensCard from './top-listens/top-listens-card.svelte';
 	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import type { PageData } from './$types';
 
@@ -57,7 +55,13 @@
 	});
 
 	/** Target of an in-progress dashboard navigation */
-	const pendingUrl = $derived(navigating.to?.route.id === '/dashboard' ? navigating.to.url : null);
+	const pendingUrl = $derived(
+		navigating.type !== null && !navigating.shallow && navigating.to?.route.id === '/dashboard'
+			? navigating.to.url
+			: null
+	);
+	/** URL including a category selected through shallow navigation */
+	const dashboardUrl = $derived(page.shallow?.url ?? page.url);
 	/** Listener to show in the picker while results load */
 	const selectedListener = $derived(
 		pendingUrl ? parseTopListensListener(pendingUrl.searchParams.get('listener')) : data.listener
@@ -68,11 +72,6 @@
 			? (findTopListensDateRange(pendingUrl.searchParams.get('range')) ?? data.dateRange)
 			: data.dateRange
 	);
-	/** Category to show in the card while navigation loads */
-	const selectedCategory = $derived(
-		pendingUrl ? parseTopListensCategory(pendingUrl.searchParams.get('category')) : data.category
-	);
-
 	/**
 	 * Change the selected listener while preserving the date range
 	 * @param listener - Selected listener from the menu
@@ -80,7 +79,7 @@
 	 */
 	async function selectListener(listener: string): Promise<void> {
 		if (!isTopListensListener(listener)) return;
-		const search = new SvelteURLSearchParams((pendingUrl ?? page.url).search);
+		const search = new SvelteURLSearchParams((pendingUrl ?? dashboardUrl).search);
 		if (listener === TopListensListener.combined) search.delete('listener');
 		else search.set('listener', listener);
 		await goto(resolve(`/dashboard?${search}`), { reset: false });
@@ -92,22 +91,9 @@
 	 * @returns Completion of the dashboard navigation
 	 */
 	async function selectDateRange(days: string): Promise<void> {
-		const search = new SvelteURLSearchParams((pendingUrl ?? page.url).search);
+		const search = new SvelteURLSearchParams((pendingUrl ?? dashboardUrl).search);
 		if (days === '') search.delete('range');
 		else search.set('range', days);
-		await goto(resolve(`/dashboard?${search}`), { reset: false });
-	}
-
-	/**
-	 * Change the Top Listens category while preserving the dashboard filters
-	 * @param category - Selected category from the card
-	 * @returns Completion of the dashboard navigation
-	 */
-	async function selectCategory(category: string): Promise<void> {
-		if (!isTopListensCategory(category)) return;
-		const search = new SvelteURLSearchParams((pendingUrl ?? page.url).search);
-		if (category === 'song') search.delete('category');
-		else search.set('category', category);
 		await goto(resolve(`/dashboard?${search}`), { reset: false });
 	}
 </script>
@@ -167,10 +153,9 @@
 	{/snippet}
 
 	<TopListensCard
-		listens={selectedCategory === data.category ? data.listens : undefined}
-		category={selectedCategory}
-		listener={data.listener}
+		{dashboardUrl}
+		filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
+		disabled={pendingUrl !== null}
 		partnerName={partner.name}
-		onCategoryChange={selectCategory}
 	/>
 </PageLayout>
