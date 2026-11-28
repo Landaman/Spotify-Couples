@@ -1,4 +1,5 @@
 <script lang="ts">
+	import placeholderUrl from '#lib/assets/spotify-artwork-placeholder.svg?inline';
 	import { onMount } from 'svelte';
 
 	let imageRotateX = $state(0);
@@ -8,7 +9,25 @@
 	let transitionTransform = $state(true);
 	let transitionTransformTimeoutId = $state<number | undefined>();
 
-	const { src, alt, class: className }: { src: string; alt: string; class?: string } = $props();
+	/** Spotify artwork and its accessible label */
+	interface Props {
+		/** URL of the artwork, when available */
+		src?: string | null;
+		/** Description of the artwork */
+		alt: string;
+		/** Optional sizing and layout classes */
+		class?: string;
+	}
+
+	const { src, alt, class: className }: Props = $props();
+	let failedSrc = $state<string>();
+	const imageSrc = $derived(src && src !== failedSrc ? src : placeholderUrl);
+	const isPlaceholder = $derived(imageSrc === placeholderUrl);
+
+	// Allow a new artwork URL to load even if the previous one failed
+	$effect.pre(() => {
+		if (failedSrc !== src) failedSrc = undefined;
+	});
 
 	onMount(() => {
 		// Cleanup on exit
@@ -21,8 +40,10 @@
 </script>
 
 <div
-	class={`${className} transition-all hover:scale-105`}
+	class={[className, 'transition-all hover:scale-105']}
 	role="img"
+	aria-label={isPlaceholder ? undefined : alt}
+	aria-hidden={isPlaceholder ? true : undefined}
 	onmousemove={(event) => {
 		const bounds = event.currentTarget.getBoundingClientRect();
 
@@ -50,9 +71,16 @@
 	}}
 >
 	<img
-		{src}
-		{alt}
-		class={`aspect-square w-full rounded-sm object-cover shadow-xl md:rounded-md ${transitionTransform ? 'transition-transform duration-150 ease-linear' : ''}`}
+		src={imageSrc}
+		alt={isPlaceholder ? '' : alt}
+		onerror={() => {
+			if (src && !isPlaceholder) failedSrc = src;
+		}}
+		class={[
+			'aspect-square w-full rounded-sm shadow-xl md:rounded-md',
+			isPlaceholder ? 'bg-muted object-scale-down' : 'object-cover',
+			transitionTransform && 'transition-transform duration-150 ease-linear'
+		]}
 		style="transform: perspective(10px) rotateX({imageRotateX}deg) rotateY({imageRotateY}deg);"
 	/>
 </div>

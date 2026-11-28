@@ -7,16 +7,16 @@
 	import { navigating, page } from '$app/state';
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import {
-		TopSongsListener,
-		TopSongsListeners,
-		TopSongsDateRanges,
-		findTopSongsDateRange,
-		isTopSongsListener,
-		parseTopSongsListener,
+		TopListensListener,
+		TopListensListeners,
+		TopListensDateRanges,
+		findTopListensDateRange,
+		isTopListensListener,
+		parseTopListensListener,
 		ShowPartnerSearchParameter
 	} from './shared';
 	import { goto } from '$app/navigation';
-	import TopSongsCard from './components/top-songs/top-songs-card.svelte';
+	import TopListensCard from './top-listens/top-listens-card.svelte';
 	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import type { PageData } from './$types';
 
@@ -47,35 +47,40 @@
 		partner
 	} = $derived(data);
 
-	/** Display labels for each Top Songs listener */
-	const listenerLabels: Record<TopSongsListener, string> = $derived({
+	/** Display labels for each Top Listens listener */
+	const listenerLabels: Record<TopListensListener, string> = $derived({
 		combined: 'Combined',
 		you: 'You',
 		partner: partner.name
 	});
 
 	/** Target of an in-progress dashboard navigation */
-	const pendingUrl = $derived(navigating.to?.route.id === '/dashboard' ? navigating.to.url : null);
+	const pendingUrl = $derived(
+		navigating.type !== null && !navigating.shallow && navigating.to?.route.id === '/dashboard'
+			? navigating.to.url
+			: null
+	);
+	/** URL including a category selected through shallow navigation */
+	const dashboardUrl = $derived(page.shallow?.url ?? page.url);
 	/** Listener to show in the picker while results load */
 	const selectedListener = $derived(
-		pendingUrl ? parseTopSongsListener(pendingUrl.searchParams.get('listener')) : data.listener
+		pendingUrl ? parseTopListensListener(pendingUrl.searchParams.get('listener')) : data.listener
 	);
 	/** Date range to show in the picker while results load */
 	const selectedDateRange = $derived(
 		pendingUrl
-			? (findTopSongsDateRange(pendingUrl.searchParams.get('range')) ?? data.dateRange)
+			? (findTopListensDateRange(pendingUrl.searchParams.get('range')) ?? data.dateRange)
 			: data.dateRange
 	);
-
 	/**
 	 * Change the selected listener while preserving the date range
 	 * @param listener - Selected listener from the menu
 	 * @returns Completion of the dashboard navigation
 	 */
 	async function selectListener(listener: string): Promise<void> {
-		if (!isTopSongsListener(listener)) return;
-		const search = new SvelteURLSearchParams((pendingUrl ?? page.url).search);
-		if (listener === TopSongsListener.combined) search.delete('listener');
+		if (!isTopListensListener(listener)) return;
+		const search = new SvelteURLSearchParams((pendingUrl ?? dashboardUrl).search);
+		if (listener === TopListensListener.combined) search.delete('listener');
 		else search.set('listener', listener);
 		await goto(resolve(`/dashboard?${search}`), { reset: false });
 	}
@@ -86,7 +91,7 @@
 	 * @returns Completion of the dashboard navigation
 	 */
 	async function selectDateRange(days: string): Promise<void> {
-		const search = new SvelteURLSearchParams((pendingUrl ?? page.url).search);
+		const search = new SvelteURLSearchParams((pendingUrl ?? dashboardUrl).search);
 		if (days === '') search.delete('range');
 		else search.set('range', days);
 		await goto(resolve(`/dashboard?${search}`), { reset: false });
@@ -120,7 +125,7 @@
 						value={selectedListener}
 						onValueChange={selectListener}
 					>
-						{#each TopSongsListeners as listener (listener)}
+						{#each TopListensListeners as listener (listener)}
 							<DropdownMenu.RadioItem value={listener} closeOnSelect>
 								<span class="truncate">{listenerLabels[listener]}</span>
 							</DropdownMenu.RadioItem>
@@ -136,7 +141,7 @@
 						value={selectedDateRange.days?.toString() ?? ''}
 						onValueChange={selectDateRange}
 					>
-						{#each TopSongsDateRanges as range (range.days)}
+						{#each TopListensDateRanges as range (range.days)}
 							<DropdownMenu.RadioItem value={range.days?.toString() ?? ''} closeOnSelect>
 								{range.label}
 							</DropdownMenu.RadioItem>
@@ -147,5 +152,10 @@
 		</DropdownMenu.Root>
 	{/snippet}
 
-	<TopSongsCard songs={data.songs} listener={data.listener} partnerName={partner.name} />
+	<TopListensCard
+		{dashboardUrl}
+		filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
+		disabled={pendingUrl !== null}
+		partnerName={partner.name}
+	/>
 </PageLayout>
