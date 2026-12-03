@@ -9,6 +9,7 @@
 	import { onMount } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageData } from './$types';
+	import ListeningTime from './listening-time/listening-time.svelte';
 	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import {
 		findTopListensDateRange,
@@ -22,9 +23,12 @@
 	import TopListensCard from './top-listens/top-listens-card.svelte';
 	import { parseViewerTimeZone, ViewerTimeZoneCookie } from './viewer-time-zone';
 
+	let browserTimeZone = $state<string>();
+
 	onMount(() => {
 		const timeZone = parseViewerTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
 		if (!timeZone) return;
+		browserTimeZone = timeZone;
 
 		const secure = location.protocol === 'https:' ? '; Secure' : '';
 		document.cookie = `${ViewerTimeZoneCookie}=${encodeURIComponent(timeZone)}; Path=/dashboard; Max-Age=31536000; SameSite=Lax${secure}`;
@@ -162,10 +166,18 @@
 		</DropdownMenu.Root>
 	{/snippet}
 
-	<TopListensCard
-		{dashboardUrl}
-		filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
-		disabled={pendingUrl !== null}
-		partnerName={partner.name}
-	/>
+	<div class="space-y-6">
+		<ListeningTime
+			rangeDays={data.dateRange.days ?? null}
+			timeZone={browserTimeZone ?? data.viewerTimeZone}
+			listener={data.listener}
+			partnerName={partner.name}
+		/>
+		<TopListensCard
+			{dashboardUrl}
+			filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
+			disabled={pendingUrl !== null}
+			partnerName={partner.name}
+		/>
+	</div>
 </PageLayout>
