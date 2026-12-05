@@ -16,6 +16,7 @@
 		ShowPartnerSearchParameter
 	} from './shared';
 	import { goto } from '$app/navigation';
+	import ListeningTime from './listening-time/listening-time.svelte';
 	import TopListensCard from './top-listens/top-listens-card.svelte';
 	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import type { PageData } from './$types';
@@ -152,10 +153,17 @@
 		</DropdownMenu.Root>
 	{/snippet}
 
-	<TopListensCard
-		{dashboardUrl}
-		filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
-		disabled={pendingUrl !== null}
-		partnerName={partner.name}
-	/>
+	<div class="space-y-6">
+		<ListeningTime
+			rangeDays={data.dateRange.days ?? null}
+			listener={data.listener}
+			partnerName={partner.name}
+		/>
+		<TopListensCard
+			{dashboardUrl}
+			filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
+			disabled={pendingUrl !== null}
+			partnerName={partner.name}
+		/>
+	</div>
 </PageLayout>
