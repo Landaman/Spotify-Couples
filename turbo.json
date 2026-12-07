@@ -72,8 +72,15 @@
 				"!.github/**"
 			]
 		},
+		"lint:supabase": {
+			"inputs": [
+				"supabase/schemas/**/*.sql",
+				"supabase/migrations/**/*.sql",
+				"scripts/lint-supabase-sql.ts"
+			]
+		},
 		"lint": {
-			"dependsOn": ["lint:svelte"],
+			"dependsOn": ["lint:svelte", "lint:supabase"],
 			"inputs": []
 		}
 	}

@@ -124,7 +124,7 @@ FROM
         artist_id,
         row_number() OVER () AS row_number
       FROM
-        unnest(artist_ids) AS artist_id) t
+        unnest(artist_ids) AS artist_id) AS numbered_artists
     GROUP BY
       (row_number - 1) / 50
 ),
