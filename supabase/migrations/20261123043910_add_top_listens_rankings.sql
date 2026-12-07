@@ -39,26 +39,26 @@ BEGIN
   -- Keep both listeners’ counts even when only one listener determines the ranking
   RETURN QUERY
   SELECT
-    p.track_id,
+    played_track.track_id,
     count(*) FILTER (WHERE CASE listener
       WHEN 'you' THEN
-        p.user_id = requesting_user_id
+        played_track.user_id = requesting_user_id
       WHEN 'partner' THEN
-        p.user_id = partner_id
+        played_track.user_id = partner_id
       ELSE
         TRUE
       END) plays,
-    count(*) FILTER (WHERE p.user_id = requesting_user_id) AS user_plays,
-    count(*) FILTER (WHERE p.user_id = partner_id) AS partner_plays
+    count(*) FILTER (WHERE played_track.user_id = requesting_user_id) AS user_plays,
+    count(*) FILTER (WHERE played_track.user_id = partner_id) AS partner_plays
   FROM
-    public.plays AS p
+    public.plays AS played_track
   WHERE
-    p.user_id IN (requesting_user_id, partner_id)
+    played_track.user_id IN (requesting_user_id, partner_id)
     AND (range_start IS NULL
-      OR (p.played_date_time >= range_start
-        AND p.played_date_time < range_end))
+      OR (played_track.played_date_time >= range_start
+        AND played_track.played_date_time < range_end))
   GROUP BY
-    p.track_id;
+    played_track.track_id;
 END;
 $$;
 
