@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Heart } from '@lucide/svelte';
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Heart } from '@lucide/svelte';
 	import type { PageProps } from './$types';
 	import PartnerSettings from './partner-settings.svelte';
 

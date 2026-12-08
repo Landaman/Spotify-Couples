@@ -1,16 +1,16 @@
 <script lang="ts">
 	import '../app.css';
 	import { syncPostHogUser } from '#lib/analytics/analytics.js';
-	import MenuBar from '#lib/components/menu-bar/menu-bar.svelte';
 	import Footer from '#lib/components/footer.svelte';
-	import { ModeWatcher } from 'mode-watcher';
-	import { page } from '$app/state';
-	import { Toaster } from '#lib/components/ui/sonner/index.js';
-	import type { PageData } from './$types';
-	import { onMount } from 'svelte';
-	import { invalidate } from '$app/navigation';
-	import { SupabaseAuthDependency } from './shared';
+	import MenuBar from '#lib/components/menu-bar/menu-bar.svelte';
 	import SpotifyDataLoaderAwaiter from '#lib/components/spotify-data-loader-awaiter.svelte';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import { invalidate } from '$app/navigation';
+	import { page } from '$app/state';
+	import { ModeWatcher } from 'mode-watcher';
+	import { onMount } from 'svelte';
+	import type { PageData } from './$types';
+	import { SupabaseAuthDependency } from './shared';
 
 	const {
 		children,

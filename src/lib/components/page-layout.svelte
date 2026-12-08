@@ -1,7 +1,7 @@
 <script lang="ts">
+	import { Menu } from '@lucide/svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
-	import { Menu } from '@lucide/svelte';
 	import type { Snippet } from 'svelte';
 
 	/** Shared page heading, optional section navigation, and content */

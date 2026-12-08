@@ -1,14 +1,14 @@
 <script lang="ts">
+	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+	import { applyAction } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
-	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import type { PageData } from './$types';
-	import PresetPairingCode from './preset-pairing-code.svelte';
 	import InputPairingCode from './input-pairing-code.svelte';
+	import PresetPairingCode from './preset-pairing-code.svelte';
 	import { InvalidCodeSearchParameter } from './shared';
-	import { goto } from '$app/navigation';
-	import { applyAction } from '$app/forms';
 
 	// Users first name
 	const userFirstName = page.data.session?.user.profile.name.split(' ')[0];

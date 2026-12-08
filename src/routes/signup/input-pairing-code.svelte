@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { page } from '$app/state';
+	import { ArrowRight, ClipboardPaste, Loader } from '@lucide/svelte';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
-	import { ArrowRight, ClipboardPaste, Loader } from '@lucide/svelte';
-	import { PairingCodeFieldName } from './shared';
 	import { applyAction, enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { PairingCodeFieldName } from './shared';
 
 	// Pairing code
 	let pairingCode: string = $state('');

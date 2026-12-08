@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { ArrowRight } from '@lucide/svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { onMount } from 'svelte';
 	import { fade } from 'svelte/transition';
 	import Waves from './waves.svelte';
-	import { onMount } from 'svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
-	import { ArrowRight } from '@lucide/svelte';
 
 	// This plays the fade animation on
 	let isMounted = $state(false);

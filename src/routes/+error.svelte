@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { resolve } from '$app/paths';
+	import { House, RotateCcw } from '@lucide/svelte';
 	import BrokenBeat from '#lib/components/broken-beat.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { House, RotateCcw } from '@lucide/svelte';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 
 	const copy = $derived(
 		page.status === 404
