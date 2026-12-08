@@ -2,10 +2,13 @@ import { redirectToSignIn } from '#lib/auth/auth.server.js';
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { findTopListensDateRange, parseTopListensListener } from './shared';
+import { parseViewerTimeZone, ViewerTimeZoneCookie } from './viewer-time-zone';
 
 export const load: PageServerLoad = async (event) => {
 	const {
 		locals: { partner, session },
+		cookies,
+		request,
 		url
 	} = event;
 
@@ -32,6 +35,10 @@ export const load: PageServerLoad = async (event) => {
 		listener,
 		dateRange,
 		session,
-		partner
+		partner,
+		viewerTimeZone:
+			parseViewerTimeZone(cookies.get(ViewerTimeZoneCookie)) ??
+			parseViewerTimeZone(request.headers.get('x-vercel-ip-timezone')) ??
+			'UTC'
 	};
 };
