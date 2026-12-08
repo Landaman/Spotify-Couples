@@ -1,24 +1,24 @@
 <script lang="ts">
+	import { ChevronDown } from '@lucide/svelte';
+	import PageLayout from '#lib/components/page-layout.svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { ChevronDown } from '@lucide/svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { navigating, page } from '$app/state';
-	import PageLayout from '#lib/components/page-layout.svelte';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
+	import type { PageData } from './$types';
+	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import {
-		TopListensListener,
-		TopListensListeners,
-		TopListensDateRanges,
 		findTopListensDateRange,
 		isTopListensListener,
 		parseTopListensListener,
-		ShowPartnerSearchParameter
+		ShowPartnerSearchParameter,
+		TopListensDateRanges,
+		TopListensListener,
+		TopListensListeners
 	} from './shared';
-	import { goto } from '$app/navigation';
 	import TopListensCard from './top-listens/top-listens-card.svelte';
-	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
-	import type { PageData } from './$types';
 
 	// Show the dialog based on page state
 	let dialogOpen = $state(page.url.searchParams.get(ShowPartnerSearchParameter) == 'true');

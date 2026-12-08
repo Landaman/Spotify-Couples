@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
-	import type { getTopGenres } from './rankings.remote';
 	import type { TopListensListener } from '../shared';
-	import PlayCountCell from './play-count-cell.svelte';
 	import {
 		placeholderRows,
 		playsHeading,
@@ -11,6 +9,8 @@
 		rankHeading,
 		statusRow
 	} from './columns.svelte';
+	import PlayCountCell from './play-count-cell.svelte';
+	import type { getTopGenres } from './rankings.remote';
 
 	/** Genre ranking data and listener context */
 	interface Props {

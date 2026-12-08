@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Table from '#lib/components/ui/table/index.js';
-	import type { getTopAlbums, getTopArtists } from './rankings.remote';
 	import type { TopListensListener } from '../shared';
-	import ListenArtworkCell from './listen-artwork-cell.svelte';
-	import PlayCountCell from './play-count-cell.svelte';
 	import {
 		artworkHeading,
 		artworkPlaceholder,
@@ -14,6 +11,9 @@
 		rankHeading,
 		statusRow
 	} from './columns.svelte';
+	import ListenArtworkCell from './listen-artwork-cell.svelte';
+	import PlayCountCell from './play-count-cell.svelte';
+	import type { getTopAlbums, getTopArtists } from './rankings.remote';
 
 	/** The artist and album rankings share the artwork/name layout */
 	interface Props {

@@ -3,10 +3,10 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { page } from '$app/state';
 	import { untrack } from 'svelte';
+	import type { ComponentProps } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { PlayRefreshCookie } from '../../routes/shared';
 	import { RedirectUrlFormField } from '../../routes/signin/shared';
-	import type { ComponentProps } from 'svelte';
 
 	// Pull this out to avoid weird null ts errors
 	const {

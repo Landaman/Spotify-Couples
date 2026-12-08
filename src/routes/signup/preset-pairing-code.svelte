@@ -1,17 +1,17 @@
 <script lang="ts">
-	import posthog from 'posthog-js';
-	import { goto, invalidate } from '$app/navigation';
+	import { Check, ClipboardCopy, Loader, Share } from '@lucide/svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
-	import { Check, ClipboardCopy, Loader, Share } from '@lucide/svelte';
+	import { goto, invalidate } from '$app/navigation';
+	import { page } from '$app/state';
+	import posthog from 'posthog-js';
 	import { toast } from 'svelte-sonner';
 	import { fade } from 'svelte/transition';
 	import { ShowPartnerSearchParameter } from '../dashboard/shared';
 	import { PairingCodeDependency } from './shared';
-	import { page } from '$app/state';
 
 	const millisecondsInSecond = 1000; // MS in seconds
 

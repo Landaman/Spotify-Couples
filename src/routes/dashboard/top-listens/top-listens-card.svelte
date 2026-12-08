@@ -1,14 +1,13 @@
 <script lang="ts">
+	import { ChevronDown } from '@lucide/svelte';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page, type ReadonlyURL } from '$app/state';
-	import { ChevronDown } from '@lucide/svelte';
 	import { Select as SelectPrimitive } from 'bits-ui';
 	import { untrack } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { getTopAlbums, getTopArtists, getTopGenres, getTopSongs } from './rankings.remote';
 	import {
 		isTopListensCategory,
 		parseTopListensCategory,
@@ -18,6 +17,7 @@
 	} from '../shared';
 	import ArtworkRankings from './artwork-rankings.svelte';
 	import GenreRankings from './genre-rankings.svelte';
+	import { getTopAlbums, getTopArtists, getTopGenres, getTopSongs } from './rankings.remote';
 	import SongRankings from './song-rankings.svelte';
 
 	/** Selection and dashboard-wide filters for the card */

@@ -1,6 +1,6 @@
 <script>
-	import { Separator } from '#lib/components/ui/separator/index.js';
 	import GitHub from '#lib/assets/github.svelte';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 
 	const date = new Date(); // Date to get year from
 </script>

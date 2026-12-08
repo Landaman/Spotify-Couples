@@ -1,9 +1,9 @@
 <script lang="ts">
-	import UserManagementDropdown from './user-management-dropdown.svelte';
-	import { page } from '$app/state';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { User } from '@lucide/svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import UserManagementDropdown from './user-management-dropdown.svelte';
 
 	/**
 	 * CSS style classes to apply to the root of the menubar

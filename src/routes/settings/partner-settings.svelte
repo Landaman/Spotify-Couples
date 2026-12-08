@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { applyAction, enhance } from '$app/forms';
-	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
-	import UserAvatar from '#lib/components/user-avatar.svelte';
+	import { ArrowUpRight, Unlink, UserRoundPlus } from '@lucide/svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import * as Avatar from '#lib/components/ui/avatar/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
+	import UserAvatar from '#lib/components/user-avatar.svelte';
 	import type { Profile } from '#lib/database/profiles.js';
-	import { ArrowUpRight, Unlink, UserRoundPlus } from '@lucide/svelte';
+	import { applyAction, enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 
 	let { partner, message, id }: { partner: Profile | null; message?: string; id: string } =
 		$props();
