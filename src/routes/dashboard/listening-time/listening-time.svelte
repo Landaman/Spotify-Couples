@@ -6,7 +6,7 @@
 	import type { ComponentProps } from 'svelte';
 	import { TopListensListener } from '../shared';
 	import { getListeningTime } from './listening-time.remote';
-	import { ListeningTimeBucketFormats } from './shared';
+	import { getListeningTimeSeries, ListeningTimeBucketFormats } from './shared';
 
 	/** Dashboard filters and display name for the listening time card */
 	interface Props {
@@ -23,14 +23,7 @@
 	const { rangeDays, timeZone, listener, partnerName }: Props = $props();
 	const result = $derived(getListeningTime({ rangeDays, timeZone }));
 	const data = $derived(result.current?.buckets ?? []);
-	const series = $derived(
-		(
-			[
-				{ key: 'you', label: 'You', color: 'var(--color-teal-600)' },
-				{ key: 'partner', label: partnerName, color: 'var(--color-indigo-500)' }
-			] as const
-		).filter(({ key }) => listener === 'combined' || key === listener)
-	);
+	const series = $derived(getListeningTimeSeries(listener, partnerName));
 	const points = $derived(
 		data.map(({ user_duration_ms, partner_duration_ms }, index) => ({
 			index,
