@@ -181,6 +181,15 @@ export interface Database {
 		};
 		Views: Record<never, never>;
 		Functions: {
+			get_listening_time: {
+				Args: { range_days: number; viewer_time_zone: string };
+				Returns: {
+					buckets: Database['public']['CompositeTypes']['listening_time_point'][];
+					partner_total_duration_ms: number;
+					resolved_bucket_size: Database['public']['Enums']['listening_time_bucket'];
+					user_total_duration_ms: number;
+				}[];
+			};
 			get_or_create_pairing_code: {
 				Args: Record<PropertyKey, never>;
 				Returns: {
@@ -269,9 +278,15 @@ export interface Database {
 		Enums: {
 			album_release_date_precision: 'year' | 'month' | 'day';
 			album_type: 'album' | 'single' | 'compilation';
+			listening_time_bucket: 'day' | 'month' | 'year';
 			top_listens_listener: 'combined' | 'you' | 'partner';
 		};
 		CompositeTypes: {
+			listening_time_point: {
+				bucket: string | null;
+				user_duration_ms: number | null;
+				partner_duration_ms: number | null;
+			};
 			profile: {
 				id: string | null;
 				name: string | null;
@@ -410,6 +425,7 @@ export const Constants = {
 		Enums: {
 			album_release_date_precision: ['year', 'month', 'day'],
 			album_type: ['album', 'single', 'compilation'],
+			listening_time_bucket: ['day', 'month', 'year'],
 			top_listens_listener: ['combined', 'you', 'partner']
 		}
 	}
