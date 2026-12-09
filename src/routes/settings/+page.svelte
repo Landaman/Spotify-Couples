@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { Clock, Heart } from '@lucide/svelte';
+	import { Clock, Heart, TriangleAlert } from '@lucide/svelte';
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { page } from '$app/state';
 	import type { PageProps } from './$types';
+	import DeleteAccountSettings from './delete-account-settings.svelte';
 	import PartnerSettings from './partner-settings.svelte';
 	import TimeZoneSettings from './time-zone-settings.svelte';
 
@@ -31,13 +32,21 @@
 		>
 			<Clock />Listening Time Zone
 		</Button>
+		<Button
+			href="#delete-account"
+			variant="ghost"
+			class="w-full justify-start gap-3"
+			onclick={onNavigate}
+		>
+			<TriangleAlert />Danger Zone
+		</Button>
 	{/snippet}
 
 	<PartnerSettings partner={data.partner} message={form?.message} id="partner" />
-
 	<TimeZoneSettings
 		listenerTimeZone={data.listenerTimeZone}
 		timeZones={data.timeZones}
 		result={form}
 	/>
+	<DeleteAccountSettings />
 </PageLayout>
