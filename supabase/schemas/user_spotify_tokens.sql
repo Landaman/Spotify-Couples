@@ -15,6 +15,18 @@ BEGIN
     -- Serialize Vault writes from concurrent token saves for this user
     PERFORM
       pg_advisory_xact_lock(hashtextextended('spotify-token-save:' || requesting_user_id::text, 0));
+    -- Serialize token writes with account deletion and reject deleted users' JWTs
+    PERFORM
+      id
+    FROM
+      auth.users
+    WHERE
+      id = requesting_user_id
+    FOR KEY SHARE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Account no longer exists'
+        USING ERRCODE = '42501';
+    END IF;
     secret_name := requesting_user_id || '_spotify_code';
     -- We need the ID if we're going to update
     SELECT
