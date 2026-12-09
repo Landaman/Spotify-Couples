@@ -9,7 +9,7 @@
 	import { page } from '$app/state';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount } from 'svelte';
-	import type { PageData } from './$types';
+	import type { LayoutData } from './$types';
 	import { SupabaseAuthDependency } from './shared';
 
 	const {
@@ -17,7 +17,7 @@
 		data
 	}: {
 		children?: import('svelte').Snippet;
-		data: PageData;
+		data: LayoutData;
 	} = $props();
 
 	const { session, supabase } = $derived(data);
