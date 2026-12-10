@@ -26,28 +26,23 @@ export const load: PageServerLoad = async (event) => {
 
 export const actions = {
 	/**
-	 * Saves the signed-in listener's submitted time zone. A blank field clears it.
+	 * Saves the signed-in listener's submitted time zone.
 	 * Returns a field error for invalid input and propagates unexpected database errors.
 	 */
 	saveTimeZone: async ({ locals, request }) => {
 		if (!locals.session) return fail(401);
 
 		const value = (await request.formData()).get('timeZone');
-		if (typeof value !== 'string') {
-			return fail(400, {
-				timeZone: undefined,
-				timeZoneError: 'Submit a time zone or leave the field blank.'
-			});
+		const timeZone = typeof value === 'string' ? value.trim() : '';
+		if (!timeZone) {
+			return fail(400, { timeZoneError: 'Select a time zone.' });
 		}
 
-		const timeZone = value.trim();
-		const { error } = await locals.supabase.rpc(
-			'set_listener_time_zone',
-			timeZone ? { listener_time_zone: timeZone } : {}
-		);
+		const { error } = await locals.supabase.rpc('set_listener_time_zone', {
+			listener_time_zone: timeZone
+		});
 		if (error?.code === '22023') {
 			return fail(400, {
-				timeZone,
 				timeZoneError: 'Enter an IANA time zone such as America/New_York or UTC.'
 			});
 		}

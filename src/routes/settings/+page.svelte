@@ -23,7 +23,7 @@
 		mounted = true;
 	});
 
-	/** Sets the draft time zone and returns focus to the picker. An empty value clears the setting. */
+	/** Sets the draft time zone and returns focus to the picker */
 	async function selectTimeZone(value: string) {
 		timeZone = value;
 		timeZoneOpen = false;
@@ -65,7 +65,7 @@
 				Listening time zone
 			</h2>
 			<p id="time-zone-hint" class="mt-2 text-sm text-muted-foreground">
-				Choose the time zone where you usually listen. Select “No time zone” to clear it.
+				Choose the time zone where you usually listen.
 			</p>
 		</div>
 		<form method="post" action="?/saveTimeZone" use:enhance>
@@ -88,7 +88,7 @@
 									title={timeZone || undefined}
 								>
 									<span id="listener-time-zone-value" class="truncate">
-										{timeZone || 'No time zone'}
+										{timeZone || 'Select a time zone'}
 									</span>
 									<ChevronDown class="text-muted-foreground" />
 								</Button>
@@ -103,13 +103,6 @@
 								<Command.List>
 									<Command.Empty>No time zones found.</Command.Empty>
 									<Command.Group>
-										<Command.Item
-											value="No time zone"
-											data-checked={!timeZone}
-											onSelect={() => selectTimeZone('')}
-										>
-											No time zone
-										</Command.Item>
 										{#each data.timeZones as option (option)}
 											<Command.Item
 												value={option}
@@ -127,6 +120,7 @@
 					</Popover.Root>
 				{:else}
 					<select
+						required
 						name="timeZone"
 						class="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
 						value={timeZone}
@@ -134,7 +128,7 @@
 						aria-describedby={timeZoneDescription}
 						aria-invalid={form?.timeZoneError ? true : undefined}
 					>
-						<option value="">No time zone</option>
+						<option value="" disabled>Select a time zone</option>
 						{#if timeZone && !data.timeZones.includes(timeZone)}
 							<option value={timeZone}>{timeZone}</option>
 						{/if}
@@ -143,7 +137,7 @@
 						{/each}
 					</select>
 				{/if}
-				<Button type="submit">Save</Button>
+				<Button type="submit" disabled={mounted && !timeZone}>Save</Button>
 			</div>
 			{#if form?.timeZoneError}
 				<p id="time-zone-error" role="alert" class="mt-2 text-sm text-destructive">
