@@ -1,14 +1,35 @@
 <script lang="ts">
-	import { Clock, Heart } from '@lucide/svelte';
+	import { ChevronDown, Clock, Heart } from '@lucide/svelte';
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
+	import * as Command from '#lib/components/ui/command/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { enhance } from '$app/forms';
+	import { onMount, tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import type { PageProps } from './$types';
 	import PartnerSettings from './partner-settings.svelte';
 
 	let { data, form }: PageProps = $props();
+	let mounted = $state(false);
+	let timeZoneOpen = $state(false);
+	let timeZoneTrigger = $state<HTMLButtonElement | null>(null);
+	let timeZone = $derived(data.listenerTimeZone ?? '');
+	const timeZoneDescription = $derived(
+		form?.timeZoneError ? 'time-zone-hint time-zone-error' : 'time-zone-hint'
+	);
+
+	onMount(() => {
+		mounted = true;
+	});
+
+	/** Sets the draft time zone and returns focus to the picker. An empty value clears the setting. */
+	async function selectTimeZone(value: string) {
+		timeZone = value;
+		timeZoneOpen = false;
+		await tick();
+		timeZoneTrigger?.focus();
+	}
 
 	$effect(() => {
 		if (form?.timeZoneSaved) toast.success('Time zone saved');
@@ -44,30 +65,86 @@
 				Listening time zone
 			</h2>
 			<p id="time-zone-hint" class="mt-2 text-sm text-muted-foreground">
-				Choose the time zone where you usually listen. Leave it blank to clear your selection.
+				Choose the time zone where you usually listen. Select “No time zone” to clear it.
 			</p>
 		</div>
 		<form method="post" action="?/saveTimeZone" use:enhance>
-			<div class="flex max-w-sm items-center gap-2">
-				<Input
-					id="listener-time-zone"
-					name="timeZone"
-					list="listener-time-zones"
-					value={form?.timeZone ?? data.listenerTimeZone ?? ''}
-					placeholder="America/New_York"
-					aria-labelledby="time-zone-heading"
-					aria-describedby={form?.timeZoneError
-						? 'time-zone-hint time-zone-error'
-						: 'time-zone-hint'}
-					aria-invalid={form?.timeZoneError ? true : undefined}
-				/>
+			<div class="flex max-w-64 items-center gap-2">
+				{#if mounted}
+					<input type="hidden" name="timeZone" value={timeZone} />
+					<Popover.Root bind:open={timeZoneOpen}>
+						<Popover.Trigger bind:ref={timeZoneTrigger}>
+							{#snippet child({ props })}
+								<Button
+									{...props}
+									type="button"
+									variant="outline"
+									class="min-w-0 flex-1 justify-between font-normal"
+									role="combobox"
+									aria-expanded={timeZoneOpen}
+									aria-labelledby="time-zone-heading listener-time-zone-value"
+									aria-describedby={timeZoneDescription}
+									aria-invalid={form?.timeZoneError ? true : undefined}
+									title={timeZone || undefined}
+								>
+									<span id="listener-time-zone-value" class="truncate">
+										{timeZone || 'No time zone'}
+									</span>
+									<ChevronDown class="text-muted-foreground" />
+								</Button>
+							{/snippet}
+						</Popover.Trigger>
+						<Popover.Content
+							align="start"
+							class="max-w-(--bits-popover-content-available-width) p-0"
+						>
+							<Command.Root>
+								<Command.Input placeholder="Search time zones…" aria-label="Search time zones" />
+								<Command.List>
+									<Command.Empty>No time zones found.</Command.Empty>
+									<Command.Group>
+										<Command.Item
+											value="No time zone"
+											data-checked={!timeZone}
+											onSelect={() => selectTimeZone('')}
+										>
+											No time zone
+										</Command.Item>
+										{#each data.timeZones as option (option)}
+											<Command.Item
+												value={option}
+												keywords={[option.replaceAll('_', ' ')]}
+												data-checked={timeZone === option}
+												onSelect={() => selectTimeZone(option)}
+											>
+												{option}
+											</Command.Item>
+										{/each}
+									</Command.Group>
+								</Command.List>
+							</Command.Root>
+						</Popover.Content>
+					</Popover.Root>
+				{:else}
+					<select
+						name="timeZone"
+						class="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-2 text-sm"
+						value={timeZone}
+						aria-labelledby="time-zone-heading"
+						aria-describedby={timeZoneDescription}
+						aria-invalid={form?.timeZoneError ? true : undefined}
+					>
+						<option value="">No time zone</option>
+						{#if timeZone && !data.timeZones.includes(timeZone)}
+							<option value={timeZone}>{timeZone}</option>
+						{/if}
+						{#each data.timeZones as option (option)}
+							<option value={option}>{option}</option>
+						{/each}
+					</select>
+				{/if}
 				<Button type="submit">Save</Button>
 			</div>
-			<datalist id="listener-time-zones">
-				{#each data.timeZones as timeZone (timeZone)}
-					<option value={timeZone}></option>
-				{/each}
-			</datalist>
 			{#if form?.timeZoneError}
 				<p id="time-zone-error" role="alert" class="mt-2 text-sm text-destructive">
 					{form.timeZoneError}
