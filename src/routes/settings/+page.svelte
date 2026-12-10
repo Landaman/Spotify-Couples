@@ -15,6 +15,7 @@
 	let timeZoneOpen = $state(false);
 	let timeZoneTrigger = $state<HTMLButtonElement | null>(null);
 	let timeZone = $derived(data.listenerTimeZone ?? '');
+	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
 	const timeZoneDescription = $derived(
 		form?.timeZoneError ? 'time-zone-hint time-zone-error' : 'time-zone-hint'
 	);
@@ -22,6 +23,11 @@
 	onMount(() => {
 		mounted = true;
 	});
+
+	/** Returns the display label for an IANA identifier without changing the stored value */
+	function formatTimeZoneLabel(identifier: string): string {
+		return identifier.replaceAll('_', ' ');
+	}
 
 	/** Sets the draft time zone and returns focus to the picker */
 	async function selectTimeZone(value: string) {
@@ -69,7 +75,7 @@
 			</p>
 		</div>
 		<form method="post" action="?/saveTimeZone" use:enhance>
-			<div class="flex max-w-64 items-center gap-2">
+			<div class="flex max-w-88 items-center gap-2">
 				{#if mounted}
 					<input type="hidden" name="timeZone" value={timeZone} />
 					<Popover.Root bind:open={timeZoneOpen}>
@@ -85,10 +91,10 @@
 									aria-labelledby="time-zone-heading listener-time-zone-value"
 									aria-describedby={timeZoneDescription}
 									aria-invalid={form?.timeZoneError ? true : undefined}
-									title={timeZone || undefined}
+									title={timeZoneLabel || undefined}
 								>
 									<span id="listener-time-zone-value" class="truncate">
-										{timeZone || 'Select a time zone'}
+										{timeZoneLabel || 'Select a time zone'}
 									</span>
 									<ChevronDown class="text-muted-foreground" />
 								</Button>
@@ -96,7 +102,7 @@
 						</Popover.Trigger>
 						<Popover.Content
 							align="start"
-							class="max-w-(--bits-popover-content-available-width) p-0"
+							class="w-(--bits-popover-anchor-width) max-w-(--bits-popover-content-available-width) p-0"
 						>
 							<Command.Root>
 								<Command.Input placeholder="Search time zones…" aria-label="Search time zones" />
@@ -104,13 +110,14 @@
 									<Command.Empty>No time zones found.</Command.Empty>
 									<Command.Group>
 										{#each data.timeZones as option (option)}
+											{@const label = formatTimeZoneLabel(option)}
 											<Command.Item
-												value={option}
-												keywords={[option.replaceAll('_', ' ')]}
+												value={label}
+												keywords={[label]}
 												data-checked={timeZone === option}
 												onSelect={() => selectTimeZone(option)}
 											>
-												{option}
+												{label}
 											</Command.Item>
 										{/each}
 									</Command.Group>
@@ -130,10 +137,10 @@
 					>
 						<option value="" disabled>Select a time zone</option>
 						{#if timeZone && !data.timeZones.includes(timeZone)}
-							<option value={timeZone}>{timeZone}</option>
+							<option value={timeZone}>{timeZoneLabel}</option>
 						{/if}
 						{#each data.timeZones as option (option)}
-							<option value={option}>{option}</option>
+							<option value={option}>{formatTimeZoneLabel(option)}</option>
 						{/each}
 					</select>
 				{/if}
