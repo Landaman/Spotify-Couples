@@ -2,6 +2,7 @@ CREATE FUNCTION public.process_spotify_refresh_token (refresh_token text) RETURN
 SET
   search_path = '' AS $$
 DECLARE
+  requesting_user_id uuid := auth.uid ();
   secret_name text;
   secret_id uuid;
 BEGIN
@@ -11,9 +12,10 @@ BEGIN
       USING detail = 'The provided refresh token is invalid';
     END IF;
 
-    secret_name := (
-      SELECT
-        auth.uid ()) || '_spotify_code';
+    -- Serialize Vault writes from concurrent token saves for this user
+    PERFORM
+      pg_advisory_xact_lock(hashtextextended('spotify-token-save:' || requesting_user_id::text, 0));
+    secret_name := requesting_user_id || '_spotify_code';
     -- We need the ID if we're going to update
     SELECT
       id INTO secret_id
@@ -30,7 +32,7 @@ BEGIN
         vault.update_secret (secret_id, refresh_token, secret_name);
     END IF;
     -- Signal back to the client whether the user needs a refresh
-    RETURN private.user_needs_play_refresh (auth.uid ());
+    RETURN private.user_needs_play_refresh (requesting_user_id);
 END;
 $$;
 
