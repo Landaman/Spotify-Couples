@@ -48,7 +48,7 @@
 			</p>
 		</div>
 		<form method="post" action="?/saveTimeZone" use:enhance>
-			<div class="flex items-center gap-2">
+			<div class="flex max-w-sm items-center gap-2">
 				<Input
 					id="listener-time-zone"
 					name="timeZone"
