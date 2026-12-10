@@ -181,6 +181,7 @@ export interface Database {
 		};
 		Views: Record<never, never>;
 		Functions: {
+			get_listener_time_zone: { Args: Record<PropertyKey, never>; Returns: string };
 			get_listening_time: {
 				Args: { range_days: number; viewer_time_zone: string };
 				Returns: {
@@ -273,6 +274,7 @@ export interface Database {
 			pair_with_code: { Args: { pairing_code: string }; Returns: undefined };
 			process_spotify_refresh_token: { Args: { refresh_token: string }; Returns: boolean };
 			read_plays_for_user_if_needed: { Args: Record<PropertyKey, never>; Returns: boolean };
+			set_listener_time_zone: { Args: { listener_time_zone?: string }; Returns: undefined };
 			unpair_partner: { Args: { partner_id: string }; Returns: undefined };
 		};
 		Enums: {
