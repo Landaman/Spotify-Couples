@@ -12,6 +12,7 @@
 
 	let { data, form }: PageProps = $props();
 	let mounted = $state(false);
+	let activeSection = $state('#partner');
 	let timeZoneOpen = $state(false);
 	let timeZoneTrigger = $state<HTMLButtonElement | null>(null);
 	let timeZone = $derived(data.listenerTimeZone ?? '');
@@ -22,11 +23,17 @@
 
 	onMount(() => {
 		mounted = true;
+		updateActiveSection();
 	});
 
-	/** Returns the display label for an IANA identifier without changing the stored value */
+	/** Highlights the section named in the URL, defaulting to Partner */
+	function updateActiveSection() {
+		activeSection = window.location.hash === '#time-zone' ? '#time-zone' : '#partner';
+	}
+
+	/** Returns the location portion of an IANA identifier as a display label */
 	function formatTimeZoneLabel(identifier: string): string {
-		return identifier.replaceAll('_', ' ');
+		return identifier.slice(identifier.lastIndexOf('/') + 1).replaceAll('_', ' ');
 	}
 
 	/** Sets the draft time zone and returns focus to the picker */
@@ -42,24 +49,27 @@
 	});
 </script>
 
+<svelte:window onhashchange={updateActiveSection} />
+
 <PageLayout title="Settings" description="A little housekeeping for your shared listening">
 	{#snippet navigation(onNavigate?: () => void)}
 		<Button
 			href="#partner"
-			variant="secondary"
+			variant={activeSection === '#partner' ? 'secondary' : 'ghost'}
 			class="w-full justify-start gap-3"
-			aria-current="location"
+			aria-current={activeSection === '#partner' ? 'location' : undefined}
 			onclick={onNavigate}
 		>
 			<Heart />Partner
 		</Button>
 		<Button
 			href="#time-zone"
-			variant="secondary"
+			variant={activeSection === '#time-zone' ? 'secondary' : 'ghost'}
 			class="w-full justify-start gap-3"
+			aria-current={activeSection === '#time-zone' ? 'location' : undefined}
 			onclick={onNavigate}
 		>
-			<Clock />Listening time zone
+			<Clock />Listening Time Zone
 		</Button>
 	{/snippet}
 
@@ -68,10 +78,11 @@
 	<section id="time-zone" aria-labelledby="time-zone-heading" class="mt-10 scroll-mt-24">
 		<div class="mb-6">
 			<h2 id="time-zone-heading" class="text-xl font-semibold tracking-tight">
-				Listening time zone
+				Listening Time Zone
 			</h2>
 			<p id="time-zone-hint" class="mt-2 text-sm text-muted-foreground">
-				Choose the time zone where you usually listen.
+				Choose the time zone where you usually listen so we can show your listening activity in
+				local time.
 			</p>
 		</div>
 		<form method="post" action="?/saveTimeZone" use:enhance>
@@ -112,7 +123,7 @@
 										{#each data.timeZones as option (option)}
 											{@const label = formatTimeZoneLabel(option)}
 											<Command.Item
-												value={label}
+												value={option}
 												keywords={[label]}
 												data-checked={timeZone === option}
 												onSelect={() => selectTimeZone(option)}
