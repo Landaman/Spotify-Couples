@@ -68,6 +68,22 @@ export interface Database {
 				};
 				Relationships: [];
 			};
+			listener_settings: {
+				Row: {
+					listener_id: string;
+					time_zone: string | null;
+				};
+				ComputedFields: never;
+				Insert: {
+					listener_id: string;
+					time_zone?: string | null;
+				};
+				Update: {
+					listener_id?: string;
+					time_zone?: string | null;
+				};
+				Relationships: [];
+			};
 			pairing_codes: {
 				Row: {
 					code: string;
@@ -181,6 +197,16 @@ export interface Database {
 		};
 		Views: Record<never, never>;
 		Functions: {
+			get_listener_settings: {
+				Args: Record<PropertyKey, never>;
+				Returns: Database['public']['CompositeTypes']['listener_settings_result'];
+				SetofOptions: {
+					from: '*';
+					to: 'listener_settings_result';
+					isOneToOne: true;
+					isSetofReturn: false;
+				};
+			};
 			get_listening_time: {
 				Args: { range_days: number; viewer_time_zone: string };
 				Returns: {
@@ -273,6 +299,7 @@ export interface Database {
 			pair_with_code: { Args: { pairing_code: string }; Returns: undefined };
 			process_spotify_refresh_token: { Args: { refresh_token: string }; Returns: boolean };
 			read_plays_for_user_if_needed: { Args: Record<PropertyKey, never>; Returns: boolean };
+			set_listener_time_zone: { Args: { listener_time_zone?: string }; Returns: undefined };
 			unpair_partner: { Args: { partner_id: string }; Returns: undefined };
 		};
 		Enums: {
@@ -282,6 +309,9 @@ export interface Database {
 			top_listens_listener: 'combined' | 'you' | 'partner';
 		};
 		CompositeTypes: {
+			listener_settings_result: {
+				time_zone: string | null;
+			};
 			listening_time_point: {
 				bucket: string | null;
 				user_duration_ms: number | null;

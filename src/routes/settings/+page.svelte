@@ -1,25 +1,43 @@
 <script lang="ts">
-	import { Heart } from '@lucide/svelte';
+	import { Clock, Heart } from '@lucide/svelte';
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { page } from '$app/state';
 	import type { PageProps } from './$types';
 	import PartnerSettings from './partner-settings.svelte';
+	import TimeZoneSettings from './time-zone-settings.svelte';
 
 	let { data, form }: PageProps = $props();
+	const activeSection = $derived(page.url.hash === '#time-zone' ? '#time-zone' : '#partner');
 </script>
 
 <PageLayout title="Settings" description="A little housekeeping for your shared listening">
 	{#snippet navigation(onNavigate?: () => void)}
 		<Button
 			href="#partner"
-			variant="secondary"
+			variant={activeSection === '#partner' ? 'secondary' : 'ghost'}
 			class="w-full justify-start gap-3"
-			aria-current="location"
+			aria-current={activeSection === '#partner' ? 'location' : undefined}
 			onclick={onNavigate}
 		>
 			<Heart />Partner
 		</Button>
+		<Button
+			href="#time-zone"
+			variant={activeSection === '#time-zone' ? 'secondary' : 'ghost'}
+			class="w-full justify-start gap-3"
+			aria-current={activeSection === '#time-zone' ? 'location' : undefined}
+			onclick={onNavigate}
+		>
+			<Clock />Listening Time Zone
+		</Button>
 	{/snippet}
 
 	<PartnerSettings partner={data.partner} message={form?.message} id="partner" />
+
+	<TimeZoneSettings
+		listenerTimeZone={data.listenerTimeZone}
+		timeZones={data.timeZones}
+		result={form}
+	/>
 </PageLayout>
