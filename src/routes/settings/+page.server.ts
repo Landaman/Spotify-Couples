@@ -1,6 +1,10 @@
 import { posthog } from '#lib/analytics/analytics.server.js';
 import { redirectToSignIn } from '#lib/auth/auth.server.js';
 import {
+	InvalidTimeZoneException,
+	setListenerTimeZone
+} from '#lib/database/listener-settings.server.js';
+import {
 	InvalidPartnerException,
 	NoPartnerException,
 	unpairPartner
@@ -8,16 +12,50 @@ import {
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-/** Requires sign-in and loads the current partner for the settings page */
+/** Suggested time zones shared by server rendering and the browser */
+const timeZones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
+
+/** Requires sign-in and loads the current partner and listener time zone */
 export const load: PageServerLoad = async (event) => {
 	if (!event.locals.session) {
 		throw await redirectToSignIn(event.url.pathname, event);
 	}
 
-	return { partner: event.locals.partner };
+	const { data: listenerTimeZone, error } =
+		await event.locals.supabase.rpc('get_listener_time_zone');
+	if (error) throw error;
+
+	return { partner: event.locals.partner, listenerTimeZone, timeZones };
 };
 
 export const actions = {
+	/**
+	 * Saves the signed-in listener's submitted time zone.
+	 * Returns a field error for invalid input and propagates unexpected database errors.
+	 */
+	saveTimeZone: async ({ locals, request }) => {
+		if (!locals.session) return fail(401);
+
+		const value = (await request.formData()).get('timeZone');
+		const timeZone = typeof value === 'string' ? value.trim() : '';
+		if (!timeZone) {
+			return fail(400, { timeZoneError: 'Select a time zone.' });
+		}
+
+		try {
+			await setListenerTimeZone(locals.supabase, timeZone);
+		} catch (error) {
+			if (error instanceof InvalidTimeZoneException) {
+				return fail(400, {
+					timeZoneError: 'Enter an IANA time zone such as America/New_York or UTC.'
+				});
+			}
+
+			throw error;
+		}
+
+		return { timeZoneSaved: true };
+	},
 	/**
 	 * Unpairs the authenticated user and refreshes their cached partner.
 	 * Returns form errors for invalid requests and expected pairing conflicts;
