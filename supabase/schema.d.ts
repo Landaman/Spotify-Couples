@@ -181,6 +181,14 @@ export interface Database {
 		};
 		Views: Record<never, never>;
 		Functions: {
+			get_average_listening_day: {
+				Args: { range_days: number };
+				Returns: {
+					hour_of_day: number;
+					partner_average_ms: number;
+					user_average_ms: number;
+				}[];
+			};
 			get_listener_time_zone: { Args: Record<PropertyKey, never>; Returns: string };
 			get_listening_time: {
 				Args: { range_days: number; viewer_time_zone: string };
