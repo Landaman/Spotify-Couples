@@ -15,7 +15,7 @@ export default tseslint.config(
 	...eslintPluginSvelte.configs['flat/prettier'],
 	eslintPluginTailwindcss.configs.recommended,
 	eslintConfigPrettier,
-	{ ignores: ['.svelte-kit', '.vercel'] },
+	{ ignores: ['.svelte-kit', '.vercel', '.agents/skills/shadcn-svelte/**'] },
 	{
 		settings: {
 			tailwindcss: {
