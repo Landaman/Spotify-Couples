@@ -5,12 +5,14 @@
 	import MenuBar from '#lib/components/menu-bar/menu-bar.svelte';
 	import SpotifyDataLoaderAwaiter from '#lib/components/spotify-data-loader-awaiter.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
+	import { parseTimeZone } from '#lib/time-zone.js';
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ModeWatcher } from 'mode-watcher';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { LayoutData } from './$types';
-	import { SupabaseAuthDependency } from './shared';
+	import { initializeListenerTimeZone } from './listener-time-zone.remote';
+	import { ListenerTimeZoneDependency, SupabaseAuthDependency } from './shared';
 
 	const {
 		children,
@@ -23,6 +25,19 @@
 	const { session, supabase } = $derived(data);
 
 	$effect(() => syncPostHogUser(session?.user));
+
+	const listenerId = $derived(session?.user.id);
+
+	$effect(() => {
+		if (!listenerId) return;
+
+		const browserTimeZone = parseTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+		void untrack(() => initializeListenerTimeZone(browserTimeZone))
+			.then(async (initialized) => {
+				if (initialized) await invalidate(ListenerTimeZoneDependency);
+			})
+			.catch((error: unknown) => console.error('Could not initialize listening time zone', error));
+	});
 
 	onMount(() => {
 		const { data: authChangeData } = supabase.auth.onAuthStateChange((_, newSession) => {
