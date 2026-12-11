@@ -271,6 +271,7 @@ export interface Database {
 					user_plays: number;
 				}[];
 			};
+			initialize_listener_time_zone: { Args: { listener_time_zone: string }; Returns: boolean };
 			pair_with_code: { Args: { pairing_code: string }; Returns: undefined };
 			process_spotify_refresh_token: { Args: { refresh_token: string }; Returns: boolean };
 			read_plays_for_user_if_needed: { Args: Record<PropertyKey, never>; Returns: boolean };

@@ -1,9 +1,9 @@
 import { posthog } from '#lib/analytics/analytics.server.js';
+import { parseTimeZone } from '#lib/time-zone.js';
 import type { CompositeTypes } from '#supabase/schema.js';
 import { getRequestEvent, query } from '$app/server';
 import { error } from '@sveltejs/kit';
 import { TopListensDateRanges } from '../shared';
-import { parseViewerTimeZone } from '../viewer-time-zone';
 
 /** Generated composite type for an RPC bucket */
 type GeneratedPoint = CompositeTypes<'listening_time_point'>;
@@ -32,7 +32,7 @@ export const getListeningTime = query('unchecked', async (filters: ListeningTime
 		error(400, 'Invalid listening time range');
 	}
 
-	const viewerTimeZone = typeof timeZone === 'string' ? parseViewerTimeZone(timeZone) : undefined;
+	const viewerTimeZone = typeof timeZone === 'string' ? parseTimeZone(timeZone) : undefined;
 	if (!viewerTimeZone) error(400, 'Invalid listening time zone');
 
 	await locals.dataRefreshPromise;
