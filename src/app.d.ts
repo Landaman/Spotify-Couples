@@ -17,6 +17,8 @@ declare global {
 	namespace App {
 		// interface Error {}
 		interface Locals {
+			/** Saved listening preference, independent of the current browser zone */
+			savedListeningTimeZone: string | null;
 			/** Request span and replay correlation retained for framework error handling */
 			analytics?: {
 				/** Root request span used when no operation span remains active */

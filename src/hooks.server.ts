@@ -103,15 +103,16 @@ const supabase: Handle = async ({ event, resolve }) => {
 	event.locals.dataRefreshPromise = undefined;
 	event.locals.partner = null;
 
-	const userId = event.locals.session?.user.id;
-	if (userId && event.cookies.get(PlayRefreshCookie) === userId) {
-		await event.locals.refreshPartner();
-	} else if (event.locals.session) {
+	event.locals.savedListeningTimeZone = null;
+	if (event.locals.session) {
+		const skipPlayRefresh = event.cookies.get(PlayRefreshCookie) === event.locals.session.user.id;
 		const routeContext = await posthog.withSpan(
 			'supabase.rpc.get_server_route_context',
 			{ kind: 'client' },
 			async () => {
-				const { data, error } = await event.locals.supabase.rpc('get_server_route_context');
+				const { data, error } = await event.locals.supabase.rpc('get_server_route_context', {
+					skip_play_refresh: skipPlayRefresh
+				});
 				if (error || !data) {
 					throw error ?? new Error('get_server_route_context returned no data');
 				}
@@ -119,6 +120,7 @@ const supabase: Handle = async ({ event, resolve }) => {
 			}
 		);
 
+		event.locals.savedListeningTimeZone = routeContext.saved_listening_time_zone;
 		event.locals.partner = routeContext.partner_profile?.id
 			? validateProfile(routeContext.partner_profile)
 			: null;

@@ -197,6 +197,7 @@ export interface Database {
 		};
 		Views: Record<never, never>;
 		Functions: {
+			delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
 			get_listener_settings: {
 				Args: Record<PropertyKey, never>;
 				Returns: Database['public']['CompositeTypes']['listener_settings_result'];
@@ -207,7 +208,6 @@ export interface Database {
 					isSetofReturn: false;
 				};
 			};
-			delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
 			get_listening_time: {
 				Args: { range_days: number; viewer_time_zone: string };
 				Returns: {
@@ -242,7 +242,7 @@ export interface Database {
 				};
 			};
 			get_server_route_context: {
-				Args: Record<PropertyKey, never>;
+				Args: { skip_play_refresh: boolean };
 				Returns: Database['public']['CompositeTypes']['server_route_context'];
 				SetofOptions: {
 					from: '*';
@@ -328,6 +328,7 @@ export interface Database {
 			server_route_context: {
 				partner_profile: Database['public']['CompositeTypes']['profile'] | null;
 				play_refresh_needed: boolean | null;
+				saved_listening_time_zone: string | null;
 			};
 			top_songs_album: {
 				id: string | null;
