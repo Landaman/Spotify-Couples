@@ -36,10 +36,10 @@ BEGIN
   END IF;
 
   IF listener IS NULL THEN
-    RAISE EXCEPTION 'InvalidListenerException';
+    RAISE EXCEPTION 'InvalidListenerException' USING ERRCODE = 'null_value_not_allowed';
   END IF;
   IF range_days <= 0 THEN
-    RAISE EXCEPTION 'InvalidDateRangeException';
+    RAISE EXCEPTION 'InvalidDateRangeException' USING ERRCODE = 'invalid_parameter_value';
   END IF;
 
   range_start := date_subtract (range_end, make_interval(days => range_days),
@@ -360,18 +360,18 @@ BEGIN
     RAISE EXCEPTION 'NoPartnerException';
   END IF;
   IF range_days <= 0 THEN
-    RAISE EXCEPTION 'InvalidDateRangeException';
+    RAISE EXCEPTION 'InvalidDateRangeException' USING ERRCODE = 'invalid_parameter_value';
   END IF;
 
   IF viewer_time_zone IS NULL OR NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_timezone_names AS zones WHERE zones.name = viewer_time_zone
   ) THEN
-    RAISE EXCEPTION 'InvalidViewerTimeZoneException';
+    RAISE EXCEPTION 'InvalidViewerTimeZoneException' USING ERRCODE = 'invalid_parameter_value';
   END IF;
 
   -- Reject spans longer than any supported bucket size before date arithmetic
   IF range_days > max_buckets * 366 THEN
-    RAISE EXCEPTION 'ListeningTimeBucketLimitExceeded' USING ERRCODE = 'P0120';
+    RAISE EXCEPTION 'ListeningTimeBucketLimitExceeded' USING ERRCODE = 'invalid_parameter_value';
   END IF;
 
   IF range_days IS NULL THEN
@@ -406,6 +406,10 @@ BEGIN
 
   -- The series includes both endpoints, so 120 intervals would emit 121 rows
   IF first_bucket + max_buckets * bucket_step <= last_bucket THEN
+    IF range_days IS NOT NULL THEN
+      RAISE EXCEPTION 'ListeningTimeBucketLimitExceeded' USING ERRCODE = 'invalid_parameter_value';
+    END IF;
+    -- An all-time range can exceed the limit because of stored play history
     RAISE EXCEPTION 'ListeningTimeBucketLimitExceeded' USING ERRCODE = 'P0120';
   END IF;
 
