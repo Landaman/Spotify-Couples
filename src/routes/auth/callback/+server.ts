@@ -1,5 +1,6 @@
 import { posthog } from '#lib/analytics/analytics.server.js';
-import { redirect } from '@sveltejs/kit';
+import { isAuthApiError, isAuthPKCECodeVerifierMissingError } from '@supabase/supabase-js';
+import { error, redirect } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { CodeSearchParameter, RedirectDestinationSearchParameter } from './shared';
 
@@ -20,6 +21,14 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 				error: codeExchangeError,
 				data: { session }
 			} = await locals.supabase.auth.exchangeCodeForSession(code);
+			if (
+				isAuthPKCECodeVerifierMissingError(codeExchangeError) ||
+				(isAuthApiError(codeExchangeError) &&
+					(codeExchangeError.code === 'flow_state_expired' ||
+						codeExchangeError.code === 'flow_state_not_found'))
+			) {
+				error(400, 'This sign-in link is no longer valid. Go home and sign in again.');
+			}
 			if (codeExchangeError || !session) {
 				const exchangeError =
 					codeExchangeError ?? new Error('exchangeCodeForSession returned no session');
