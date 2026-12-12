@@ -6,13 +6,13 @@
 	import SpotifyDataLoaderAwaiter from '#lib/components/spotify-data-loader-awaiter.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { parseTimeZone } from '#lib/time-zone.js';
-	import { invalidate } from '$app/navigation';
+	import { invalidate, refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount, untrack } from 'svelte';
 	import type { LayoutData } from './$types';
 	import { initializeListenerTimeZone } from './listener-time-zone.remote';
-	import { ListenerTimeZoneDependency, SupabaseAuthDependency } from './shared';
+	import { SupabaseAuthDependency } from './shared';
 
 	const {
 		children,
@@ -34,7 +34,8 @@
 		const browserTimeZone = parseTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
 		void untrack(() => initializeListenerTimeZone(browserTimeZone))
 			.then(async (initialized) => {
-				if (initialized) await invalidate(ListenerTimeZoneDependency);
+				// Refresh the active chart query and the Settings loader
+				if (initialized) await refreshAll();
 			})
 			.catch((error: unknown) => console.error('Could not initialize listening time zone', error));
 	});

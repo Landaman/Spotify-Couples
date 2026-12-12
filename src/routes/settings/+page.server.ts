@@ -11,7 +11,6 @@ import {
 } from '#lib/database/pairings.server.js';
 import { fail } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
-import { ListenerTimeZoneDependency } from '../shared';
 
 /** Suggested time zones shared by server rendering and the browser */
 const timeZones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
@@ -22,7 +21,6 @@ export const load: PageServerLoad = async (event) => {
 		throw await redirectToSignIn(event.url.pathname, event);
 	}
 
-	event.depends(ListenerTimeZoneDependency);
 	const { data: settings, error } = await event.locals.supabase.rpc('get_listener_settings');
 	if (error) throw error;
 
