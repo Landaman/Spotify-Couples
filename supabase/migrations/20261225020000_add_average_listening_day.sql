@@ -21,14 +21,22 @@ BEGIN
     RAISE EXCEPTION 'NoPartnerException';
   END IF;
   IF range_days <= 0 THEN
-    RAISE EXCEPTION 'InvalidDateRangeException';
+    RAISE EXCEPTION 'InvalidDateRangeException' USING ERRCODE = 'invalid_parameter_value';
   END IF;
   range_start := date_subtract(range_end, make_interval(days => range_days), 'UTC');
 
   RETURN QUERY WITH listeners AS (
     SELECT
       listener.id,
-      settings.time_zone
+      settings.time_zone,
+      -- Use full history even when the listener has no plays in the selected window
+      (
+        SELECT history.played_date_time
+        FROM public.plays AS history
+        WHERE history.user_id = listener.id AND history.played_date_time < range_end
+        ORDER BY history.played_date_time
+        LIMIT 1
+      ) AS first_play
     FROM
       (VALUES (requesting_user_id), (partner_id)) AS listener (id)
       JOIN public.listener_settings AS settings ON settings.listener_id = listener.id
@@ -38,7 +46,6 @@ BEGIN
     SELECT
       listeners.id,
       extract(hour FROM plays.played_date_time AT TIME ZONE listeners.time_zone)::integer AS hour,
-      min(plays.played_date_time) AS first_play,
       sum(tracks.duration_ms) AS duration_ms
     FROM
       listeners
@@ -49,25 +56,23 @@ BEGIN
       AND (range_start IS NULL OR plays.played_date_time >= range_start)
     GROUP BY
       listeners.id, hour
-  ), first_plays AS (
-    SELECT hourly.id, min(hourly.first_play) AS played_at
-    FROM hourly
-    GROUP BY hourly.id
   ), averages AS (
     SELECT
       hours.hour,
       listeners.id,
+      -- Count inactive local days since the first play, bounded by any selected range
       coalesce(hourly.duration_ms, 0)::double precision / coalesce(
-        range_days,
-        (range_end AT TIME ZONE listeners.time_zone)::date -
-        (first_plays.played_at AT TIME ZONE listeners.time_zone)::date + 1,
+        least(
+          range_days,
+          (range_end AT TIME ZONE listeners.time_zone)::date -
+          (listeners.first_play AT TIME ZONE listeners.time_zone)::date + 1
+        ),
         1
       ) AS average_ms
     FROM
       generate_series(0, 23) AS hours (hour)
       CROSS JOIN listeners
       LEFT JOIN hourly ON hourly.id = listeners.id AND hourly.hour = hours.hour
-      LEFT JOIN first_plays ON first_plays.id = listeners.id
   )
   SELECT
     hours.hour,
