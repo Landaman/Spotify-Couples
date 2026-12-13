@@ -92,3 +92,6 @@ export type RankingPlays = Pick<
 	Database['public']['Functions']['get_top_songs']['Returns'][number],
 	'plays' | 'user_plays' | 'partner_plays'
 >;
+
+/** Browser preference sent with subsequent dashboard requests */
+export const ViewerTimeZoneCookie = 'viewer-time-zone';

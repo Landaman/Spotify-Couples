@@ -3,6 +3,7 @@
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { parseTimeZone } from '#lib/time-zone.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
@@ -18,15 +19,15 @@
 		ShowPartnerSearchParameter,
 		TopListensDateRanges,
 		TopListensListener,
-		TopListensListeners
+		TopListensListeners,
+		ViewerTimeZoneCookie
 	} from './shared';
 	import TopListensCard from './top-listens/top-listens-card.svelte';
-	import { parseViewerTimeZone, ViewerTimeZoneCookie } from './viewer-time-zone';
 
 	let browserTimeZone = $state<string>();
 
 	onMount(() => {
-		const timeZone = parseViewerTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+		const timeZone = parseTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
 		if (!timeZone) return;
 		browserTimeZone = timeZone;
 
