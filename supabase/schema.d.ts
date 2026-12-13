@@ -181,6 +181,7 @@ export interface Database {
 		};
 		Views: Record<never, never>;
 		Functions: {
+			delete_account: { Args: Record<PropertyKey, never>; Returns: undefined };
 			get_listening_time: {
 				Args: { range_days: number; viewer_time_zone: string };
 				Returns: {
