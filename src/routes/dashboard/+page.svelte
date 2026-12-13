@@ -9,6 +9,7 @@
 	import { onMount } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageData } from './$types';
+	import AverageListeningDay from './average-listening-day/average-listening-day.svelte';
 	import ListeningTime from './listening-time/listening-time.svelte';
 	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import {
@@ -167,12 +168,19 @@
 	{/snippet}
 
 	<div class="space-y-6">
-		<ListeningTime
-			rangeDays={data.dateRange.days ?? null}
-			timeZone={browserTimeZone ?? data.viewerTimeZone}
-			listener={data.listener}
-			partnerName={partner.name}
-		/>
+		<div class="grid gap-6 lg:grid-cols-2">
+			<ListeningTime
+				rangeDays={data.dateRange.days ?? null}
+				timeZone={browserTimeZone ?? data.viewerTimeZone}
+				listener={data.listener}
+				partnerName={partner.name}
+			/>
+			<AverageListeningDay
+				rangeDays={data.dateRange.days ?? null}
+				listener={data.listener}
+				partnerName={partner.name}
+			/>
+		</div>
 		<TopListensCard
 			{dashboardUrl}
 			filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
