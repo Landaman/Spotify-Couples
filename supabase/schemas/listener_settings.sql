@@ -1,6 +1,8 @@
 CREATE TABLE public.listener_settings (
   listener_id uuid PRIMARY KEY REFERENCES auth.users (id) ON UPDATE CASCADE ON DELETE CASCADE,
-  time_zone text
+  time_zone text,
+  observed_time_zone text,
+  observed_since timestamptz
 );
 
 ALTER TABLE public.listener_settings ENABLE ROW LEVEL SECURITY;
@@ -71,7 +73,9 @@ BEGIN
     VALUES (auth.uid (), listener_time_zone)
   ON CONFLICT (listener_id)
     DO UPDATE SET
-      time_zone = EXCLUDED.time_zone;
+      time_zone = EXCLUDED.time_zone,
+      observed_time_zone = NULL,
+      observed_since = NULL;
 END;
 $$;
 
@@ -93,46 +97,112 @@ EXECUTE ON FUNCTION public.get_listener_settings () TO authenticated;
 GRANT
 EXECUTE ON FUNCTION public.set_listener_time_zone (text) TO authenticated;
 
--- Saves a detected time zone only while the authenticated listener's setting is unset
-CREATE FUNCTION public.initialize_listener_time_zone (listener_time_zone text) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+CREATE TYPE public.listening_time_zone_action AS ENUM (
+  'refresh',
+  'suggest',
+  'unsupported',
+  'unchanged'
+);
+
+-- Track only the current run of visits outside the saved time zone
+CREATE FUNCTION public.observe_listener_time_zone (listener_time_zone text, known_time_zone text) RETURNS public.listening_time_zone_action LANGUAGE plpgsql SECURITY DEFINER
 SET
-  search_path = '' AS $$
+  search_path = ''
+SET
+  timezone = 'UTC' AS $$
 DECLARE
   requesting_user_id uuid := auth.uid ();
+  settings public.listener_settings%ROWTYPE;
 BEGIN
   IF requesting_user_id IS NULL THEN
     RAISE EXCEPTION 'AuthenticationRequiredException'
-      USING ERRCODE = '42501', DETAIL = 'Time zone initialization requires authentication';
+      USING ERRCODE = '42501', DETAIL = 'Time zone observation requires authentication';
   END IF;
 
-  IF NOT EXISTS (
+  -- Serialize concurrent visits so only one tab receives the suggestion
+  SELECT
+    *
+  INTO settings
+  FROM
+    public.listener_settings
+  WHERE
+    listener_id = requesting_user_id
+  FOR UPDATE;
+
+  IF settings.time_zone IS NULL THEN
+    IF NOT EXISTS (
+      SELECT
+        1
+      FROM
+        private.supported_listening_time_zones
+      WHERE
+        name = listener_time_zone) THEN
+      RETURN 'unsupported'::public.listening_time_zone_action;
+    END IF;
+
+    -- A manual save can win a race to create the row. Refresh either way.
+    INSERT INTO public.listener_settings (listener_id, time_zone)
+      VALUES (requesting_user_id, listener_time_zone)
+    ON CONFLICT (listener_id)
+      DO UPDATE SET
+        time_zone = EXCLUDED.time_zone
+      WHERE
+        listener_settings.time_zone IS NULL;
+
+    RETURN 'refresh'::public.listening_time_zone_action;
+  END IF;
+
+  -- Reconcile a stale page before suggesting a change to a newer preference
+  IF settings.time_zone IS DISTINCT FROM known_time_zone THEN
+    RETURN 'refresh'::public.listening_time_zone_action;
+  END IF;
+
+  IF settings.time_zone = listener_time_zone THEN
+    IF settings.observed_time_zone IS NOT NULL THEN
+      UPDATE
+        public.listener_settings
+      SET
+        observed_time_zone = NULL,
+        observed_since = NULL
+      WHERE
+        listener_id = settings.listener_id;
+    END IF;
+  ELSIF settings.observed_time_zone = listener_time_zone THEN
+    -- A NULL start with a known zone means we already suggested it
+    IF now() >= settings.observed_since + interval '1 month' THEN
+      UPDATE
+        public.listener_settings
+      SET
+        observed_since = NULL
+      WHERE
+        listener_id = settings.listener_id;
+      RETURN 'suggest'::public.listening_time_zone_action;
+    END IF;
+  ELSIF EXISTS (
     SELECT
       1
     FROM
       private.supported_listening_time_zones
     WHERE
       name = listener_time_zone) THEN
-    RAISE EXCEPTION 'InvalidTimeZoneException'
-      USING ERRCODE = '22023', DETAIL = 'The submitted time zone is not a supported IANA identifier';
-  END IF;
-  -- Check at write time so a concurrent manual save takes precedence
-  INSERT INTO public.listener_settings (listener_id, time_zone)
-    VALUES (requesting_user_id, listener_time_zone)
-  ON CONFLICT (listener_id)
-    DO UPDATE SET
-      time_zone = EXCLUDED.time_zone
+    UPDATE
+      public.listener_settings
+    SET
+      observed_time_zone = listener_time_zone,
+      observed_since = now()
     WHERE
-      listener_settings.time_zone IS NULL;
+      listener_id = settings.listener_id;
+  END IF;
 
-  RETURN FOUND;
+  RETURN 'unchanged'::public.listening_time_zone_action;
 END;
 $$;
 
 REVOKE
-EXECUTE ON FUNCTION public.initialize_listener_time_zone (text)
+EXECUTE ON FUNCTION public.observe_listener_time_zone (text, text)
 FROM
   public,
   anon;
 
 GRANT
-EXECUTE ON FUNCTION public.initialize_listener_time_zone (text) TO authenticated;
+EXECUTE ON FUNCTION public.observe_listener_time_zone (text, text) TO authenticated;

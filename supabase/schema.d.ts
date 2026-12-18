@@ -71,15 +71,21 @@ export interface Database {
 			listener_settings: {
 				Row: {
 					listener_id: string;
+					observed_since: string | null;
+					observed_time_zone: string | null;
 					time_zone: string | null;
 				};
 				ComputedFields: never;
 				Insert: {
 					listener_id: string;
+					observed_since?: string | null;
+					observed_time_zone?: string | null;
 					time_zone?: string | null;
 				};
 				Update: {
 					listener_id?: string;
+					observed_since?: string | null;
+					observed_time_zone?: string | null;
 					time_zone?: string | null;
 				};
 				Relationships: [];
@@ -291,7 +297,10 @@ export interface Database {
 					user_plays: number;
 				}[];
 			};
-			initialize_listener_time_zone: { Args: { listener_time_zone: string }; Returns: boolean };
+			observe_listener_time_zone: {
+				Args: { known_time_zone: string; listener_time_zone: string };
+				Returns: Database['public']['Enums']['listening_time_zone_action'];
+			};
 			pair_with_code: { Args: { pairing_code: string }; Returns: undefined };
 			process_spotify_refresh_token: { Args: { refresh_token: string }; Returns: boolean };
 			read_plays_for_user_if_needed: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -302,6 +311,7 @@ export interface Database {
 			album_release_date_precision: 'year' | 'month' | 'day';
 			album_type: 'album' | 'single' | 'compilation';
 			listening_time_bucket: 'day' | 'month' | 'year';
+			listening_time_zone_action: 'refresh' | 'suggest' | 'unsupported' | 'unchanged';
 			top_listens_listener: 'combined' | 'you' | 'partner';
 		};
 		CompositeTypes: {
@@ -454,6 +464,7 @@ export const Constants = {
 			album_release_date_precision: ['year', 'month', 'day'],
 			album_type: ['album', 'single', 'compilation'],
 			listening_time_bucket: ['day', 'month', 'year'],
+			listening_time_zone_action: ['refresh', 'suggest', 'unsupported', 'unchanged'],
 			top_listens_listener: ['combined', 'you', 'partner']
 		}
 	}
