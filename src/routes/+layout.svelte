@@ -4,14 +4,17 @@
 	import Footer from '#lib/components/footer.svelte';
 	import MenuBar from '#lib/components/menu-bar/menu-bar.svelte';
 	import SpotifyDataLoaderAwaiter from '#lib/components/spotify-data-loader-awaiter.svelte';
+	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
-	import { parseTimeZone } from '#lib/time-zone.js';
+	import { formatTimeZoneLabel, parseTimeZone } from '#lib/time-zone.js';
 	import { invalidate, refreshAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { ModeWatcher } from 'mode-watcher';
 	import { onMount, untrack } from 'svelte';
 	import type { LayoutData } from './$types';
-	import { initializeListenerTimeZone } from './listener-time-zone.remote';
+	import { observeListenerTimeZone } from './listener-time-zone.remote';
 	import { SupabaseAuthDependency } from './shared';
 
 	const {
@@ -26,18 +29,27 @@
 
 	$effect(() => syncPostHogUser(session?.user));
 
+	const timeZoneSettingsUrl = resolve('/settings#time-zone');
+	let suggestion = $state<string>();
 	const listenerId = $derived(session?.user.id);
 
 	$effect(() => {
+		suggestion = undefined;
 		if (!listenerId) return;
+		let active = true;
 
 		const browserTimeZone = parseTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-		void untrack(() => initializeListenerTimeZone(browserTimeZone))
-			.then(async (initialized) => {
+		void untrack(() => observeListenerTimeZone(browserTimeZone))
+			.then(async (result) => {
+				if (!active) return;
+				suggestion = result?.suggestion;
 				// Refresh the active chart query and the Settings loader
-				if (initialized) await refreshAll();
+				if (result?.initialized) await refreshAll();
 			})
-			.catch((error: unknown) => console.error('Could not initialize listening time zone', error));
+			.catch((error: unknown) => console.error('Could not check listening time zone', error));
+		return () => {
+			active = false;
+		};
 	});
 
 	onMount(() => {
@@ -58,6 +70,38 @@
 
 <ModeWatcher themeColors={{ light: '#FFFFFF', dark: '#020817' }} />
 <Toaster />
+
+<Dialog.Root
+	open={!!suggestion}
+	onOpenChange={(open) => {
+		if (!open) suggestion = undefined;
+	}}
+>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>Update your listening time zone?</Dialog.Title>
+			<Dialog.Description>
+				For at least a month, your visits have been in {suggestion &&
+					formatTimeZoneLabel(suggestion)}. If you’ve moved, update your time zone in
+				<a
+					href={timeZoneSettingsUrl}
+					class="font-semibold underline"
+					onclick={() => (suggestion = undefined)}
+				>
+					Settings
+				</a> so your listening charts reflect your local time.
+			</Dialog.Description>
+		</Dialog.Header>
+		<Dialog.Footer>
+			<Dialog.Close class={buttonVariants({ variant: 'outline' })}>
+				Keep current time zone
+			</Dialog.Close>
+			<Button href={timeZoneSettingsUrl} onclick={() => (suggestion = undefined)}>
+				Open Settings
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
 <SpotifyDataLoaderAwaiter />
 
 <svelte:head>
