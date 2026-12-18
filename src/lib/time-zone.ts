@@ -13,3 +13,8 @@ export function parseTimeZone(value: string | null | undefined): string | undefi
 		return undefined;
 	}
 }
+
+/** Returns the location portion of an IANA identifier as a display label */
+export function formatTimeZoneLabel(identifier: string): string {
+	return identifier.slice(identifier.lastIndexOf('/') + 1).replaceAll('_', ' ');
+}

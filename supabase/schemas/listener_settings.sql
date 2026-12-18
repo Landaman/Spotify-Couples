@@ -1,6 +1,8 @@
 CREATE TABLE private.listener_settings (
   listener_id uuid PRIMARY KEY REFERENCES auth.users (id) ON UPDATE CASCADE ON DELETE CASCADE,
-  time_zone text
+  time_zone text,
+  observed_time_zone text,
+  observed_since timestamptz
 );
 
 ALTER TABLE private.listener_settings ENABLE ROW LEVEL SECURITY;
@@ -39,7 +41,9 @@ BEGIN
     VALUES (auth.uid (), listener_time_zone)
   ON CONFLICT (listener_id)
     DO UPDATE SET
-      time_zone = EXCLUDED.time_zone;
+      time_zone = EXCLUDED.time_zone,
+      observed_time_zone = NULL,
+      observed_since = NULL;
 END;
 $$;
 
@@ -100,3 +104,79 @@ FROM
 
 GRANT
 EXECUTE ON FUNCTION public.initialize_listener_time_zone (text) TO authenticated;
+
+-- Track only the current run of visits outside the saved time zone
+CREATE FUNCTION public.observe_listener_time_zone (listener_time_zone text) RETURNS text LANGUAGE plpgsql SECURITY DEFINER
+SET
+  search_path = ''
+SET
+  timezone = 'UTC' AS $$
+DECLARE
+  settings private.listener_settings%ROWTYPE;
+BEGIN
+  -- Serialize concurrent visits so only one tab receives the suggestion
+  SELECT
+    *
+  INTO settings
+  FROM
+    private.listener_settings
+  WHERE
+    listener_id = auth.uid ()
+  FOR UPDATE;
+
+  IF settings.time_zone IS NULL THEN
+    IF public.initialize_listener_time_zone (listener_time_zone) THEN
+      RETURN 'initialized';
+    END IF;
+    RETURN 'unchanged';
+  END IF;
+
+  IF settings.time_zone = listener_time_zone THEN
+    IF settings.observed_time_zone IS NOT NULL THEN
+      UPDATE
+        private.listener_settings
+      SET
+        observed_time_zone = NULL,
+        observed_since = NULL
+      WHERE
+        listener_id = settings.listener_id;
+    END IF;
+  ELSIF settings.observed_time_zone = listener_time_zone THEN
+    -- A NULL start with a known zone means we already suggested it
+    IF now() >= settings.observed_since + interval '1 month' THEN
+      UPDATE
+        private.listener_settings
+      SET
+        observed_since = NULL
+      WHERE
+        listener_id = settings.listener_id;
+      RETURN 'suggest';
+    END IF;
+  ELSIF EXISTS (
+    SELECT
+      1
+    FROM
+      pg_catalog.pg_timezone_names
+    WHERE
+      name = listener_time_zone AND (name = 'UTC' OR name LIKE '%/%')) THEN
+    UPDATE
+      private.listener_settings
+    SET
+      observed_time_zone = listener_time_zone,
+      observed_since = now()
+    WHERE
+      listener_id = settings.listener_id;
+  END IF;
+
+  RETURN 'unchanged';
+END;
+$$;
+
+REVOKE
+EXECUTE ON FUNCTION public.observe_listener_time_zone (text)
+FROM
+  public,
+  anon;
+
+GRANT
+EXECUTE ON FUNCTION public.observe_listener_time_zone (text) TO authenticated;
