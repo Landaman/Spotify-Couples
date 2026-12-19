@@ -9,6 +9,17 @@ CREATE INDEX pairing_codes_expires_at_idx ON public.pairing_codes (expires_at);
 
 ALTER TABLE public.pairing_codes ENABLE ROW LEVEL SECURITY;
 
+REVOKE ALL ON TABLE public.pairing_codes
+FROM
+  public,
+  anon,
+  authenticated;
+
+-- Realtime checks the subscriber's code and expiration as the authenticated user
+GRANT
+SELECT
+  ON TABLE public.pairing_codes TO authenticated;
+
 CREATE POLICY "Enable select for users to their own pairing codes" ON public.pairing_codes FOR
 SELECT
   TO authenticated USING (

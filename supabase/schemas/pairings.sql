@@ -6,22 +6,11 @@ CREATE TABLE public.pairings (
 
 ALTER TABLE public.pairings ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Enable users to view their pairing" ON public.pairings FOR
-SELECT
-  TO authenticated USING (
-    (
-      (
-        SELECT
-          auth.uid ()
-      ) = one_uuid
-    )
-    OR (
-      (
-        SELECT
-          auth.uid ()
-      ) = two_uuid
-    )
-  );
+REVOKE ALL ON TABLE public.pairings
+FROM
+  public,
+  anon,
+  authenticated;
 
 CREATE FUNCTION private.check_user_has_one_pairing () RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER
 SET

@@ -14,9 +14,7 @@ CREATE INDEX tracks_album_id_idx ON public.tracks (album_id);
 
 ALTER TABLE public.tracks ENABLE ROW LEVEL SECURITY;
 
-REVOKE
-SELECT
-  ON TABLE public.tracks
+REVOKE ALL ON TABLE public.tracks
 FROM
   public,
   anon,
