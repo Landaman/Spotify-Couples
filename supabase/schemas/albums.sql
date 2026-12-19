@@ -14,9 +14,7 @@ CREATE TABLE public.albums (
 
 ALTER TABLE public.albums ENABLE ROW LEVEL SECURITY;
 
-REVOKE
-SELECT
-  ON TABLE public.albums
+REVOKE ALL ON TABLE public.albums
 FROM
   public,
   anon,

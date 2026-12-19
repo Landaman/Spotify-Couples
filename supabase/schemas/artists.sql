@@ -7,9 +7,7 @@ CREATE TABLE public.artists (
 
 ALTER TABLE public.artists ENABLE ROW LEVEL SECURITY;
 
-REVOKE
-SELECT
-  ON TABLE public.artists
+REVOKE ALL ON TABLE public.artists
 FROM
   public,
   anon,

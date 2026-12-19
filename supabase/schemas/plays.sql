@@ -16,9 +16,7 @@ CREATE INDEX plays_track_id_idx ON public.plays (track_id);
 
 ALTER TABLE public.plays ENABLE ROW LEVEL SECURITY;
 
-REVOKE
-SELECT
-  ON TABLE public.plays
+REVOKE ALL ON TABLE public.plays
 FROM
   public,
   anon,
