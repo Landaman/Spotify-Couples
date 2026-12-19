@@ -105,7 +105,7 @@
 								onclick={async () => {
 									await navigator.clipboard.writeText(presetPairingCode.toString());
 									posthog.capture('pairing_code_copied');
-									toast.success('Code copied to clipboard');
+									toast.success('Code Copied to Clipboard');
 									copied = true;
 
 									setTimeout(() => {

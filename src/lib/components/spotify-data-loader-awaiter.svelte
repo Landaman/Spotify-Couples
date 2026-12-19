@@ -58,8 +58,8 @@
 		}
 
 		loading = toast.promise(wrappedDataRefreshPromise, {
-			loading: 'Loading data from Spotify...',
-			success: 'Succesfully retrieved data from Spotify'
+			loading: 'Loading Data from Spotify...',
+			success: 'Successfully Retrieved Data from Spotify'
 		});
 	});
 </script>
