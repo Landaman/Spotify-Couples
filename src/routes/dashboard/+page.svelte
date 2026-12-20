@@ -148,8 +148,8 @@
 				</DropdownMenu.Group>
 				<DropdownMenu.Separator />
 				<DropdownMenu.Group>
-					<DropdownMenu.Label>Date range</DropdownMenu.Label>
-					<!-- Radio items require a string value, so All time uses an empty string -->
+					<DropdownMenu.Label>Date Range</DropdownMenu.Label>
+					<!-- Radio items require a string value, so All Time uses an empty string -->
 					<DropdownMenu.RadioGroup
 						aria-label="Date range"
 						value={selectedDateRange.days?.toString() ?? ''}

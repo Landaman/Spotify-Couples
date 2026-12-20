@@ -39,7 +39,7 @@
 	}
 
 	$effect(() => {
-		if (result?.timeZoneSaved) toast.success('Time zone saved');
+		if (result?.timeZoneSaved) toast.success('Time Zone Saved');
 	});
 </script>
 

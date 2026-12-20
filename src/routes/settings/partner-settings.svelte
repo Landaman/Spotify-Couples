@@ -26,7 +26,7 @@
 	<AlertDialog.Root open={!!message}>
 		<AlertDialog.Content>
 			<AlertDialog.Header>
-				<AlertDialog.Title>Unable to unpair</AlertDialog.Title>
+				<AlertDialog.Title>Unable to Unpair</AlertDialog.Title>
 				<AlertDialog.Description>{message}</AlertDialog.Description>
 			</AlertDialog.Header>
 			<AlertDialog.Footer>

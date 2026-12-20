@@ -3,6 +3,7 @@
 	"extends": "$app/tsconfig",
 	"include": [
 		"eslint.config.js",
+		"eslint-rules/**/*.ts",
 		"lint-staged.config.js",
 		"scripts/**/*.ts",
 		"supabase/schema.d.ts",

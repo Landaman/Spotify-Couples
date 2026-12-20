@@ -33,12 +33,12 @@ export function parseTopListensListener(value: string | null): TopListensListene
 	return isTopListensListener(value) ? value : TopListensListener.combined;
 }
 
-/** Date ranges for ranking recorded plays, with All time as the default */
+/** Date ranges for ranking recorded plays, with All Time as the default */
 export const TopListensDateRanges = [
-	{ label: 'All time', days: undefined },
-	{ label: 'Last 7 days', days: 7 },
-	{ label: 'Last 30 days', days: 30 },
-	{ label: 'Last 90 days', days: 90 }
+	{ label: 'All Time', days: undefined },
+	{ label: 'Last 7 Days', days: 7 },
+	{ label: 'Last 30 Days', days: 30 },
+	{ label: 'Last 90 Days', days: 90 }
 ] as const;
 
 /**

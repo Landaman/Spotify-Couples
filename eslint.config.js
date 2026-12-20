@@ -6,6 +6,7 @@ import eslintPluginSvelte from 'eslint-plugin-svelte';
 import eslintPluginTailwindcss from 'eslint-plugin-tailwindcss';
 import eslintPluginSvelteParser from 'svelte-eslint-parser';
 import tseslint, { parser as tseslintParser } from 'typescript-eslint';
+import titleCaseRule from './eslint-rules/title-case/index.ts';
 
 export default tseslint.config(
 	eslint.configs.recommended,
@@ -46,6 +47,21 @@ export default tseslint.config(
 				extraFileExtensions: ['.svelte']
 			}
 		}
+	},
+	{
+		files: ['src/**/*.svelte', 'src/**/*.ts', 'src/error.html'],
+		ignores: ['src/lib/components/ui/**'],
+		plugins: { local: { rules: { 'title-case': titleCaseRule } } },
+		rules: { 'local/title-case': 'error' }
+	},
+	{
+		files: ['src/error.html'],
+		rules: {
+			'tailwindcss/no-custom-classname': 'off',
+			'svelte/no-raw-special-elements': 'off',
+			'svelte/no-navigation-without-resolve': 'off'
+		},
+		languageOptions: { parser: eslintPluginSvelteParser, parserOptions: { project: false } }
 	},
 	{
 		files: ['**/*.svelte'],
