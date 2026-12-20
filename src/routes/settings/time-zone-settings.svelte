@@ -25,9 +25,18 @@
 	let timeZone = $derived(listenerTimeZone ?? '');
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
 
-	/** Returns the location portion of an IANA identifier as a display label */
+	/** Return the location portion of an IANA identifier */
+	function locationName(identifier: string): string {
+		return identifier.slice(identifier.lastIndexOf('/') + 1);
+	}
+
+	const zonesByLocation = $derived(Object.groupBy(timeZones, locationName));
+
+	/** Include the region when multiple identifiers share a location name */
 	function formatTimeZoneLabel(identifier: string): string {
-		return identifier.slice(identifier.lastIndexOf('/') + 1).replaceAll('_', ' ');
+		const location = locationName(identifier);
+		const label = (zonesByLocation[location]?.length ?? 0) > 1 ? identifier : location;
+		return label.replaceAll('_', ' ');
 	}
 
 	/** Sets the draft time zone and returns focus to the picker */

@@ -26,14 +26,25 @@ FROM
   anon,
   authenticated;
 
-CREATE TYPE public.listener_settings_result AS (time_zone text);
+CREATE TYPE public.listener_settings_result AS (
+  time_zone text,
+  supported_time_zones text[]
+);
 
 -- Returns the authenticated listener's settings, with NULL fields for unset preferences
 CREATE FUNCTION public.get_listener_settings () RETURNS public.listener_settings_result LANGUAGE sql STABLE SECURITY DEFINER
 SET
   search_path = '' AS $$
   SELECT
-    ROW (settings.time_zone)::public.listener_settings_result
+    settings.time_zone,
+    ARRAY (
+      SELECT
+        name
+      FROM
+        private.supported_listening_time_zones
+      ORDER BY
+        name <> 'UTC',
+        name)
   FROM (
     SELECT
       auth.uid () AS listener_id) AS listener
@@ -49,9 +60,9 @@ BEGIN
     SELECT
       1
     FROM
-      pg_catalog.pg_timezone_names
+      private.supported_listening_time_zones
     WHERE
-      name = listener_time_zone AND (name = 'UTC' OR name LIKE '%/%')) THEN
+      name = listener_time_zone) THEN
     RAISE EXCEPTION 'InvalidTimeZoneException'
       USING ERRCODE = '22023', DETAIL = 'The submitted time zone is not a supported IANA identifier';
   END IF;

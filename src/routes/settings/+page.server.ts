@@ -13,9 +13,6 @@ import { fail, redirect } from '@sveltejs/kit';
 import { PlayRefreshCookie } from '../shared';
 import type { Actions, PageServerLoad } from './$types';
 
-/** Suggested time zones shared by server rendering and the browser */
-const timeZones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
-
 /** Requires sign-in and loads the current partner and listener time zone */
 export const load: PageServerLoad = async (event) => {
 	if (!event.locals.session) {
@@ -25,7 +22,11 @@ export const load: PageServerLoad = async (event) => {
 	const { data: settings, error } = await event.locals.supabase.rpc('get_listener_settings');
 	if (error) throw error;
 
-	return { partner: event.locals.partner, listenerTimeZone: settings.time_zone, timeZones };
+	return {
+		partner: event.locals.partner,
+		listenerTimeZone: settings.time_zone,
+		timeZones: settings.supported_time_zones ?? []
+	};
 };
 
 export const actions = {

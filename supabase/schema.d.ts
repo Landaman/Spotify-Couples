@@ -313,6 +313,7 @@ export interface Database {
 		CompositeTypes: {
 			listener_settings_result: {
 				time_zone: string | null;
+				supported_time_zones: string[] | null;
 			};
 			listening_time_point: {
 				bucket: string | null;
