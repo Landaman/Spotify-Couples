@@ -9,7 +9,8 @@ import {
 	NoPartnerException,
 	unpairPartner
 } from '#lib/database/pairings.server.js';
-import { fail } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
+import { PlayRefreshCookie } from '../shared';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Suggested time zones shared by server rendering and the browser */
@@ -55,6 +56,34 @@ export const actions = {
 
 		return { timeZoneSaved: true };
 	},
+	/**
+	 * Permanently deletes the signed-in account, attempts local sign-out, and redirects home.
+	 * Returns an action error if the caller is signed out or deletion fails.
+	 */
+	deleteAccount: async ({ cookies, locals }) => {
+		if (!locals.session) {
+			return fail(401);
+		}
+
+		const { error } = await locals.supabase.rpc('delete_account');
+		if (error) {
+			console.error(error);
+			posthog.captureException(error);
+			return fail(500);
+		}
+
+		// Account deletion already revoked the sessions, so report cleanup errors and continue home
+		try {
+			const { error: signOutError } = await locals.supabase.auth.signOut({ scope: 'local' });
+			if (signOutError) throw signOutError;
+		} catch (signOutError) {
+			console.error('Local sign-out failed after account deletion', signOutError);
+			posthog.captureException(signOutError);
+		}
+		cookies.delete(PlayRefreshCookie, { path: '/' });
+		throw redirect(303, '/');
+	},
+
 	/**
 	 * Unpairs the authenticated user and refreshes their cached partner.
 	 * Returns form errors for invalid requests and expected pairing conflicts;

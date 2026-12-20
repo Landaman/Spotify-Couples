@@ -38,3 +38,35 @@ FROM
 
 GRANT
 EXECUTE ON FUNCTION public.get_partner_profile () TO authenticated;
+
+-- Permanently deletes the authenticated user's account and stored Spotify token
+CREATE FUNCTION public.delete_account () RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+SET
+  search_path = '' AS $$
+DECLARE
+  requesting_user_id uuid := auth.uid ();
+BEGIN
+  IF requesting_user_id IS NULL THEN
+    RAISE EXCEPTION 'Account deletion requires authentication'
+      USING ERRCODE = '42501';
+  END IF;
+  -- Let an in-flight Spotify import finish before removing the account
+  PERFORM
+    pg_advisory_xact_lock(private.play_refresh_lock_key (requesting_user_id));
+  -- Auth and application foreign keys cascade to sessions, plays and pairings
+  DELETE FROM auth.users
+  WHERE id = requesting_user_id;
+
+  DELETE FROM vault.secrets
+  WHERE name = requesting_user_id || '_spotify_code';
+END;
+$$;
+
+REVOKE
+EXECUTE ON FUNCTION public.delete_account ()
+FROM
+  public,
+  anon;
+
+GRANT
+EXECUTE ON FUNCTION public.delete_account () TO authenticated;
