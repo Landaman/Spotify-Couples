@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { ChevronDown } from '@lucide/svelte';
+	import { getBrowserTimeZone } from '#lib/browser-time-zone.svelte.js';
 	import PageLayout from '#lib/components/page-layout.svelte';
 	import { buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { navigating, page } from '$app/state';
-	import { onMount } from 'svelte';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import type { PageData } from './$types';
 	import ListeningTime from './listening-time/listening-time.svelte';
@@ -21,18 +21,8 @@
 		TopListensListeners
 	} from './shared';
 	import TopListensCard from './top-listens/top-listens-card.svelte';
-	import { parseViewerTimeZone, ViewerTimeZoneCookie } from './viewer-time-zone';
 
-	let browserTimeZone = $state<string>();
-
-	onMount(() => {
-		const timeZone = parseViewerTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-		if (!timeZone) return;
-		browserTimeZone = timeZone;
-
-		const secure = location.protocol === 'https:' ? '; Secure' : '';
-		document.cookie = `${ViewerTimeZoneCookie}=${encodeURIComponent(timeZone)}; Path=/dashboard; Max-Age=31536000; SameSite=Lax${secure}`;
-	});
+	const browserTimeZone = getBrowserTimeZone();
 
 	// Show the dialog based on page state
 	let dialogOpen = $state(page.url.searchParams.get(ShowPartnerSearchParameter) == 'true');
@@ -169,7 +159,7 @@
 	<div class="space-y-6">
 		<ListeningTime
 			rangeDays={data.dateRange.days ?? null}
-			timeZone={browserTimeZone ?? data.viewerTimeZone}
+			browserTimeZone={browserTimeZone() ?? data.estimatedBrowserTimeZone}
 			listener={data.listener}
 			partnerName={partner.name}
 		/>

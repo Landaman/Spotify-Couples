@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { syncPostHogUser } from '#lib/analytics/analytics.js';
+	import { provideBrowserTimeZone } from '#lib/browser-time-zone.svelte.js';
 	import Footer from '#lib/components/footer.svelte';
 	import MenuBar from '#lib/components/menu-bar/menu-bar.svelte';
 	import SpotifyDataLoaderAwaiter from '#lib/components/spotify-data-loader-awaiter.svelte';
@@ -23,6 +24,8 @@
 	const { session, supabase } = $derived(data);
 
 	$effect(() => syncPostHogUser(session?.user));
+
+	provideBrowserTimeZone();
 
 	onMount(() => {
 		const { data: authChangeData } = supabase.auth.onAuthStateChange((_, newSession) => {

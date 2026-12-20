@@ -1,8 +1,9 @@
 import { redirectToSignIn } from '#lib/auth/auth.server.js';
+import { parseTimeZone } from '#lib/time-zone.js';
 import { redirect } from '@sveltejs/kit';
+import { BrowserTimeZoneCookie } from '../shared';
 import type { PageServerLoad } from './$types';
 import { findTopListensDateRange, parseTopListensListener } from './shared';
-import { parseViewerTimeZone, ViewerTimeZoneCookie } from './viewer-time-zone';
 
 export const load: PageServerLoad = async (event) => {
 	const {
@@ -36,9 +37,9 @@ export const load: PageServerLoad = async (event) => {
 		dateRange,
 		session,
 		partner,
-		viewerTimeZone:
-			parseViewerTimeZone(cookies.get(ViewerTimeZoneCookie)) ??
-			parseViewerTimeZone(request.headers.get('x-vercel-ip-timezone')) ??
+		estimatedBrowserTimeZone:
+			parseTimeZone(cookies.get(BrowserTimeZoneCookie)) ??
+			parseTimeZone(request.headers.get('x-vercel-ip-timezone')) ??
 			'UTC'
 	};
 };
