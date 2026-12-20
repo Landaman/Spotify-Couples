@@ -3,6 +3,7 @@
 	import { syncPostHogUser } from '#lib/analytics/analytics.js';
 	import { provideBrowserTimeZone } from '#lib/browser-time-zone.svelte.js';
 	import Footer from '#lib/components/footer.svelte';
+	import ListeningTimeZoneObserver from '#lib/components/listening-time-zone-observer.svelte';
 	import MenuBar from '#lib/components/menu-bar/menu-bar.svelte';
 	import SpotifyDataLoaderAwaiter from '#lib/components/spotify-data-loader-awaiter.svelte';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
@@ -46,6 +47,11 @@
 <ModeWatcher themeColors={{ light: '#FFFFFF', dark: '#020817' }} />
 <Toaster />
 <SpotifyDataLoaderAwaiter />
+<ListeningTimeZoneObserver
+	listenerId={session?.user.id}
+	savedListeningTimeZone={data.savedListeningTimeZone}
+	requestTimeZone={data.requestTimeZone}
+/>
 
 <svelte:head>
 	<title

@@ -44,7 +44,8 @@
 
 	<PartnerSettings partner={data.partner} message={form?.message} id="partner" />
 	<TimeZoneSettings
-		listenerTimeZone={data.listenerTimeZone}
+		requestTimeZone={data.requestTimeZone}
+		savedListeningTimeZone={data.savedListeningTimeZone}
 		timeZones={data.timeZones}
 		result={form}
 	/>

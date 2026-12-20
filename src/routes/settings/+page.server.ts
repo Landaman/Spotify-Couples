@@ -10,7 +10,7 @@ import {
 	unpairPartner
 } from '#lib/database/pairings.server.js';
 import { fail, redirect } from '@sveltejs/kit';
-import { PlayRefreshCookie } from '../shared';
+import { PlayRefreshCookie, SavedListeningTimeZoneDependency } from '../shared';
 import type { Actions, PageServerLoad } from './$types';
 
 /** Requires sign-in and loads the current partner and listener time zone */
@@ -19,12 +19,13 @@ export const load: PageServerLoad = async (event) => {
 		throw await redirectToSignIn(event.url.pathname, event);
 	}
 
+	event.depends(SavedListeningTimeZoneDependency);
 	const { data: settings, error } = await event.locals.supabase.rpc('get_listener_settings');
 	if (error) throw error;
 
 	return {
 		partner: event.locals.partner,
-		listenerTimeZone: settings.time_zone,
+		savedListeningTimeZone: settings.time_zone,
 		timeZones: settings.supported_time_zones ?? []
 	};
 };

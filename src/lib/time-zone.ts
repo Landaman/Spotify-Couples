@@ -13,3 +13,16 @@ export function parseTimeZone(value: string | null | undefined): string | undefi
 		return undefined;
 	}
 }
+
+/**
+ * Prefer the browser time zone and fall back to the request estimate only if detection fails
+ * @param browserTimeZone - Undefined until detection finishes, null if unavailable
+ * @param requestTimeZone - Validated estimate from the request
+ * @returns The detected zone or the estimate once the browser has been checked
+ */
+export function defaultListeningTimeZone(
+	browserTimeZone: string | null | undefined,
+	requestTimeZone: string | undefined
+): string | undefined {
+	return browserTimeZone === null ? requestTimeZone : browserTimeZone;
+}

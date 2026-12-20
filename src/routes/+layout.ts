@@ -42,6 +42,7 @@ export const load: LayoutLoad = async ({ data, depends, fetch }) => {
 
 	return {
 		dataRefreshPromise: data.dataRefreshPromise,
+		requestTimeZone: data.requestTimeZone,
 		savedListeningTimeZone: data.savedListeningTimeZone,
 		session,
 		supabase
