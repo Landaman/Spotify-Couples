@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { ChevronDown } from '@lucide/svelte';
+	import { getBrowserTimeZone } from '#lib/browser-time-zone.svelte.js';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Command from '#lib/components/ui/command/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
+	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import { defaultListeningTimeZone } from '#lib/time-zone.js';
 	import { applyAction, enhance } from '$app/forms';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
@@ -12,17 +15,30 @@
 	/** Data and form feedback for the Listening Time Zone section */
 	interface Props {
 		/** The saved IANA identifier, if configured */
-		listenerTimeZone: string | null;
-		/** Available IANA identifiers */
+		savedListeningTimeZone: string | null;
+		/** Request estimate for browsers without a usable zone */
+		requestTimeZone: string | undefined;
+		/** All identifiers accepted by the database, including browser aliases */
+		supportedTimeZones: ReadonlySet<string>;
+		/** Curated choices available in the picker */
 		timeZones: string[];
 		/** Feedback from the latest settings submission */
 		result?: { timeZoneError?: string; timeZoneSaved?: boolean } | null;
 	}
 
-	let { listenerTimeZone, timeZones, result }: Props = $props();
+	let { savedListeningTimeZone, requestTimeZone, supportedTimeZones, timeZones, result }: Props =
+		$props();
 	let timeZoneOpen = $state(false);
 	let timeZoneTrigger = $state<HTMLButtonElement | null>(null);
-	let timeZone = $derived(listenerTimeZone ?? '');
+	const browserTimeZone = getBrowserTimeZone();
+	const detectedTimeZone = $derived.by(() => {
+		const zone = defaultListeningTimeZone(browserTimeZone(), requestTimeZone);
+		return zone && supportedTimeZones.has(zone) ? zone : undefined;
+	});
+
+	// A manual selection takes precedence when the initialization request completes
+	let draftTimeZone = $state<string>();
+	const timeZone = $derived(draftTimeZone ?? savedListeningTimeZone ?? detectedTimeZone ?? '');
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
 
 	/** Returns the location portion of an IANA identifier as a display label */
@@ -32,7 +48,7 @@
 
 	/** Sets the draft time zone and returns focus to the picker */
 	async function selectTimeZone(value: string) {
-		timeZone = value;
+		draftTimeZone = value;
 		timeZoneOpen = false;
 		await tick();
 		timeZoneTrigger?.focus();
@@ -86,7 +102,11 @@
 							title={timeZoneLabel || undefined}
 						>
 							<span id="listener-time-zone-value" class="truncate">
-								{timeZoneLabel || 'Select a time zone'}
+								{#if !timeZone && browserTimeZone() === undefined}
+									<Skeleton class="h-4 w-24" />
+								{:else}
+									{timeZoneLabel || 'Select a time zone'}
+								{/if}
 							</span>
 							<ChevronDown class="text-muted-foreground" />
 						</Button>

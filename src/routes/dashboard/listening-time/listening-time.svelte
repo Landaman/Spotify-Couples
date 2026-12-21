@@ -12,16 +12,16 @@
 	interface Props {
 		/** Number of days to include, or null for all time */
 		rangeDays: number | null;
-		/** Viewer time zone used to group plays into calendar buckets */
-		timeZone: string;
+		/** Browser time zone used to group plays into calendar buckets */
+		browserTimeZone: string;
 		/** Dashboard listener selection */
 		listener: TopListensListener;
 		/** Name of the other listener */
 		partnerName: string;
 	}
 
-	const { rangeDays, timeZone, listener, partnerName }: Props = $props();
-	const result = $derived(getListeningTime({ rangeDays, timeZone }));
+	const { rangeDays, browserTimeZone, listener, partnerName }: Props = $props();
+	const result = $derived(getListeningTime({ rangeDays, browserTimeZone }));
 	const data = $derived(result.current?.buckets ?? []);
 	const series = $derived(
 		(
@@ -105,7 +105,7 @@
 				config={Object.fromEntries(series.map((entry) => [entry.key, entry]))}
 				class="aspect-auto size-full"
 				role="img"
-				aria-label={`Estimated listening time by ${bucketSize} in ${timeZone}. ${series.map(({ key, label }) => `${label}: ${formatDuration(totals[key])}`).join(', ')}`}
+				aria-label={`Estimated listening time by ${bucketSize} in ${browserTimeZone}. ${series.map(({ key, label }) => `${label}: ${formatDuration(totals[key])}`).join(', ')}`}
 			>
 				<LineChart
 					data={chartPoints}

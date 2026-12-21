@@ -10,11 +10,11 @@ import {
 	unpairPartner
 } from '#lib/database/pairings.server.js';
 import { fail, redirect } from '@sveltejs/kit';
-import { PlayRefreshCookie } from '../shared';
+import { PlayRefreshCookie, SavedListeningTimeZoneDependency } from '../shared';
 import type { Actions, PageServerLoad } from './$types';
 
-/** Suggested time zones shared by server rendering and the browser */
-const timeZones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
+// Keep the picker concise while allowing other supported identifiers during detection
+const pickerTimeZones = ['UTC', ...Intl.supportedValuesOf('timeZone')];
 
 /** Requires sign-in and loads the current partner and listener time zone */
 export const load: PageServerLoad = async (event) => {
@@ -22,10 +22,17 @@ export const load: PageServerLoad = async (event) => {
 		throw await redirectToSignIn(event.url.pathname, event);
 	}
 
+	event.depends(SavedListeningTimeZoneDependency);
 	const { data: settings, error } = await event.locals.supabase.rpc('get_listener_settings');
 	if (error) throw error;
 
-	return { partner: event.locals.partner, listenerTimeZone: settings.time_zone, timeZones };
+	const supportedTimeZones = new Set(settings.supported_time_zones);
+	return {
+		partner: event.locals.partner,
+		savedListeningTimeZone: settings.time_zone,
+		supportedTimeZones,
+		timeZones: pickerTimeZones.filter((zone) => supportedTimeZones.has(zone))
+	};
 };
 
 export const actions = {

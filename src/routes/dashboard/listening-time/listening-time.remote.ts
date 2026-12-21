@@ -1,9 +1,9 @@
 import { posthog } from '#lib/analytics/analytics.server.js';
+import { parseTimeZone } from '#lib/time-zone.js';
 import type { CompositeTypes } from '#supabase/schema.js';
 import { getRequestEvent, query } from '$app/server';
 import { error } from '@sveltejs/kit';
 import { TopListensDateRanges } from '../shared';
-import { parseViewerTimeZone } from '../viewer-time-zone';
 
 /** Generated composite type for an RPC bucket */
 type GeneratedPoint = CompositeTypes<'listening_time_point'>;
@@ -13,12 +13,12 @@ type ListeningTimePoint = {
 	[Field in keyof GeneratedPoint]: NonNullable<GeneratedPoint[Field]>;
 };
 
-/** Date range and viewer time zone for the chart */
+/** Date range and browser time zone for the chart */
 interface ListeningTimeFilters {
 	/** Number of days to include, or null for all time */
 	rangeDays: number | null;
-	/** Viewer time zone used for bucket boundaries */
-	timeZone: string;
+	/** Browser time zone used for bucket boundaries */
+	browserTimeZone: string;
 }
 
 /** Fetch both listeners' estimated durations for a supported dashboard date range */
@@ -27,13 +27,13 @@ export const getListeningTime = query('unchecked', async (filters: ListeningTime
 	if (!locals.session) error(401);
 	if (!locals.partner) error(403);
 	if (!filters) error(400, 'Missing listening time filters');
-	const { rangeDays, timeZone } = filters;
+	const { rangeDays, browserTimeZone: timeZone } = filters;
 	if (!TopListensDateRanges.some(({ days }) => (days ?? null) === rangeDays)) {
 		error(400, 'Invalid listening time range');
 	}
 
-	const viewerTimeZone = typeof timeZone === 'string' ? parseViewerTimeZone(timeZone) : undefined;
-	if (!viewerTimeZone) error(400, 'Invalid listening time zone');
+	const browserTimeZone = typeof timeZone === 'string' ? parseTimeZone(timeZone) : undefined;
+	if (!browserTimeZone) error(400, 'Invalid listening time zone');
 
 	await locals.dataRefreshPromise;
 	return posthog.withSpan('supabase.rpc.get_listening_time', { kind: 'client' }, async () => {
@@ -41,7 +41,7 @@ export const getListeningTime = query('unchecked', async (filters: ListeningTime
 			.rpc('get_listening_time', {
 				// The required SQL argument accepts NULL for all time
 				range_days: rangeDays as number,
-				viewer_time_zone: viewerTimeZone
+				viewer_time_zone: browserTimeZone
 			})
 			.single()
 			.throwOnError();

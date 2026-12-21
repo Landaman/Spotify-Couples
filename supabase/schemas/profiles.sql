@@ -47,8 +47,8 @@ DECLARE
   requesting_user_id uuid := auth.uid ();
 BEGIN
   IF requesting_user_id IS NULL THEN
-    RAISE EXCEPTION 'Account deletion requires authentication'
-      USING ERRCODE = '42501';
+    RAISE EXCEPTION 'AuthenticationRequiredException'
+      USING ERRCODE = '42501', DETAIL = 'Account deletion requires authentication';
   END IF;
   -- Let an in-flight Spotify import finish before removing the account
   PERFORM
