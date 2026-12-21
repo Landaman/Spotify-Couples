@@ -101,8 +101,8 @@ DECLARE
   requesting_user_id uuid := auth.uid ();
 BEGIN
   IF requesting_user_id IS NULL THEN
-    RAISE EXCEPTION 'Time zone initialization requires authentication'
-      USING ERRCODE = '42501';
+    RAISE EXCEPTION 'AuthenticationRequiredException'
+      USING ERRCODE = '42501', DETAIL = 'Time zone initialization requires authentication';
   END IF;
 
   IF NOT EXISTS (
