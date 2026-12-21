@@ -18,19 +18,22 @@
 		savedListeningTimeZone: string | null;
 		/** Request estimate for browsers without a usable zone */
 		requestTimeZone: string | undefined;
-		/** Available IANA identifiers */
+		/** All identifiers accepted by the database, including browser aliases */
+		supportedTimeZones: ReadonlySet<string>;
+		/** Curated choices available in the picker */
 		timeZones: string[];
 		/** Feedback from the latest settings submission */
 		result?: { timeZoneError?: string; timeZoneSaved?: boolean } | null;
 	}
 
-	let { savedListeningTimeZone, requestTimeZone, timeZones, result }: Props = $props();
+	let { savedListeningTimeZone, requestTimeZone, supportedTimeZones, timeZones, result }: Props =
+		$props();
 	let timeZoneOpen = $state(false);
 	let timeZoneTrigger = $state<HTMLButtonElement | null>(null);
 	const browserTimeZone = getBrowserTimeZone();
 	const detectedTimeZone = $derived.by(() => {
 		const zone = defaultListeningTimeZone(browserTimeZone(), requestTimeZone);
-		return zone && timeZones.includes(zone) ? zone : undefined;
+		return zone && supportedTimeZones.has(zone) ? zone : undefined;
 	});
 
 	// A manual selection takes precedence when the initialization request completes
@@ -38,18 +41,9 @@
 	const timeZone = $derived(draftTimeZone ?? savedListeningTimeZone ?? detectedTimeZone ?? '');
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
 
-	/** Return the location portion of an IANA identifier */
-	function locationName(identifier: string): string {
-		return identifier.slice(identifier.lastIndexOf('/') + 1);
-	}
-
-	const zonesByLocation = $derived(Object.groupBy(timeZones, locationName));
-
-	/** Include the region when multiple identifiers share a location name */
+	/** Returns the location portion of an IANA identifier as a display label */
 	function formatTimeZoneLabel(identifier: string): string {
-		const location = locationName(identifier);
-		const label = (zonesByLocation[location]?.length ?? 0) > 1 ? identifier : location;
-		return label.replaceAll('_', ' ');
+		return identifier.slice(identifier.lastIndexOf('/') + 1).replaceAll('_', ' ');
 	}
 
 	/** Sets the draft time zone and returns focus to the picker */

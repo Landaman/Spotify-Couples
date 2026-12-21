@@ -46,6 +46,7 @@
 	<TimeZoneSettings
 		requestTimeZone={data.requestTimeZone}
 		savedListeningTimeZone={data.savedListeningTimeZone}
+		supportedTimeZones={data.supportedTimeZones}
 		timeZones={data.timeZones}
 		result={form}
 	/>
