@@ -9,6 +9,7 @@
 	import { getAbortSignal, untrack } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { observeListenerTimeZone } from '../../routes/listener-time-zone.remote';
+	import { SuggestTimeZoneSearchParameter } from '../../routes/settings/shared';
 	import { SavedListeningTimeZoneDependency } from '../../routes/shared';
 
 	/** Inputs for the current listener's visit */
@@ -22,7 +23,7 @@
 	}
 
 	const { listenerId, savedListeningTimeZone, requestTimeZone }: Props = $props();
-	const timeZoneSettingsUrl = resolve('/settings#time-zone');
+	const timeZoneSettingsUrl = resolve(`/settings?${SuggestTimeZoneSearchParameter}=true#time-zone`);
 	let suggestion = $state<string>();
 	const browserTimeZone = getBrowserTimeZone();
 

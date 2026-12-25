@@ -9,9 +9,12 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { defaultListeningTimeZone, formatTimeZoneLabel } from '#lib/time-zone.js';
 	import { applyAction, enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
+	import { SuggestTimeZoneSearchParameter } from './shared';
 
 	/** Data and form feedback for the Listening Time Zone section */
 	interface Props {
@@ -51,6 +54,18 @@
 					: undefined
 	);
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
+
+	$effect(() => {
+		if (page.url.searchParams.get(SuggestTimeZoneSearchParameter) !== 'true') return;
+		if (browserTimeZone() === undefined) return;
+
+		// Consume the suggestion once so edits survive and reloads show the saved preference
+		if (detectedTimeZone) draftTimeZone = detectedTimeZone;
+		void goto(resolve('/settings#time-zone'), {
+			replace: true,
+			reset: false
+		});
+	});
 
 	/** Sets the draft time zone and returns focus to the picker */
 	async function selectTimeZone(value: string) {
