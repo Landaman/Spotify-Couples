@@ -45,9 +45,9 @@
 		saving
 			? 'Saving your time zone…'
 			: !timeZone
-				? 'Select a time zone first.'
+				? 'Select a time zone first'
 				: timeZone === savedListeningTimeZone
-					? 'This time zone is already saved.'
+					? 'This time zone is already saved'
 					: undefined
 	);
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
