@@ -263,10 +263,7 @@ export interface Database {
 				}[];
 			};
 			get_top_artists: {
-				Args: {
-					listener?: Database['public']['Enums']['top_listens_listener'];
-					range_days?: number;
-				};
+				Args: { listener: Database['public']['Enums']['top_listens_listener']; range_days: number };
 				Returns: {
 					id: string;
 					name: string;
@@ -277,10 +274,7 @@ export interface Database {
 				}[];
 			};
 			get_top_genres: {
-				Args: {
-					listener?: Database['public']['Enums']['top_listens_listener'];
-					range_days?: number;
-				};
+				Args: { listener: Database['public']['Enums']['top_listens_listener']; range_days: number };
 				Returns: {
 					name: string;
 					partner_plays: number;
@@ -301,7 +295,7 @@ export interface Database {
 			pair_with_code: { Args: { pairing_code: string }; Returns: undefined };
 			process_spotify_refresh_token: { Args: { refresh_token: string }; Returns: boolean };
 			read_plays_for_user_if_needed: { Args: Record<PropertyKey, never>; Returns: boolean };
-			set_listener_time_zone: { Args: { listener_time_zone?: string }; Returns: undefined };
+			set_listener_time_zone: { Args: { listener_time_zone: string }; Returns: undefined };
 			unpair_partner: { Args: { partner_id: string }; Returns: undefined };
 		};
 		Enums: {

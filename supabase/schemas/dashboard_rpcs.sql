@@ -203,8 +203,8 @@ GRANT
 EXECUTE ON FUNCTION public.get_top_albums (public.top_listens_listener, integer) TO authenticated;
 
 CREATE FUNCTION public.get_top_artists (
-  listener public.top_listens_listener DEFAULT 'combined',
-  range_days integer DEFAULT NULL
+  listener public.top_listens_listener,
+  range_days integer
 ) RETURNS TABLE (
   id text,
   name text,
@@ -261,8 +261,8 @@ GRANT
 EXECUTE ON FUNCTION public.get_top_artists (public.top_listens_listener, integer) TO authenticated;
 
 CREATE FUNCTION public.get_top_genres (
-  listener public.top_listens_listener DEFAULT 'combined',
-  range_days integer DEFAULT NULL
+  listener public.top_listens_listener,
+  range_days integer
 ) RETURNS TABLE (
   name text,
   plays bigint,

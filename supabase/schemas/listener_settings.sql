@@ -52,7 +52,7 @@ SET
 $$;
 
 -- Sets the authenticated listener's time zone. NULL clears the setting.
-CREATE FUNCTION public.set_listener_time_zone (listener_time_zone text DEFAULT NULL) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
+CREATE FUNCTION public.set_listener_time_zone (listener_time_zone text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER
 SET
   search_path = '' AS $$
 BEGIN
