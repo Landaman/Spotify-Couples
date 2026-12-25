@@ -27,6 +27,14 @@ export default tseslint.config(
 	{
 		rules: {
 			semi: 'error',
+			'no-restricted-syntax': [
+				'error',
+				{
+					selector:
+						':matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) > AssignmentPattern.params',
+					message: 'Pass an explicit argument instead of defaulting a parameter.'
+				}
+			],
 			'tailwindcss/no-custom-classname': [
 				'warn',
 				{ whitelist: ['^cn-.*$', 'toaster', 'ph-no-capture'] }

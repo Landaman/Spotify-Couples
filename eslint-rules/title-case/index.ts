@@ -34,7 +34,7 @@ const rule: Rule.RuleModule = {
 		 * @param before Whether another word precedes this fragment
 		 * @param after Whether another word follows this fragment
 		 */
-		function check(range: [number, number], before = false, after = false): void {
+		function check(range: [number, number], before: boolean, after: boolean): void {
 			const raw = source.text.slice(...range);
 			const text = raw.trim();
 			if (!text || text.includes('\\') || /&(?:#\w+|\w+);/.test(text)) return;
@@ -58,7 +58,7 @@ const rule: Rule.RuleModule = {
 		function expression(node: EstreeNode | undefined): void {
 			if (!node?.range) return;
 			if (node.type === 'Literal' && typeof node.value === 'string')
-				check([node.range[0] + 1, node.range[1] - 1]);
+				check([node.range[0] + 1, node.range[1] - 1], false, false);
 			if (node.type === 'TemplateLiteral') {
 				for (const part of node.quasis)
 					if (part.range)
@@ -120,7 +120,7 @@ const rule: Rule.RuleModule = {
 				)
 					return;
 				for (const part of node.value) {
-					if (part.type === 'SvelteLiteral') check(part.range);
+					if (part.type === 'SvelteLiteral') check(part.range, false, false);
 					else expression(part.expression);
 				}
 			},
