@@ -55,13 +55,15 @@
 		{/each}
 	{/snippet}
 
-	<PartnerSettings partner={data.partner} message={form?.message} id="partner" />
-	<TimeZoneSettings
-		requestTimeZone={data.requestTimeZone}
-		savedListeningTimeZone={data.savedListeningTimeZone}
-		supportedTimeZones={data.supportedTimeZones}
-		timeZones={data.timeZones}
-		result={form}
-	/>
-	<DeleteAccountSettings />
+	<div class="flex flex-col gap-20 *:scroll-mt-24">
+		<PartnerSettings partner={data.partner} message={form?.message} id="partner" />
+		<TimeZoneSettings
+			requestTimeZone={data.requestTimeZone}
+			savedListeningTimeZone={data.savedListeningTimeZone}
+			supportedTimeZones={data.supportedTimeZones}
+			timeZones={data.timeZones}
+			result={form}
+		/>
+		<DeleteAccountSettings />
+	</div>
 </PageLayout>
