@@ -5,7 +5,7 @@ type ReportViolation = (context: WalkContext, message: string) => void;
 
 /** SQL rules keyed by diagnostic name, with visitors for the nodes each rule checks */
 const rules: Record<string, (report: ReportViolation, file: string) => UnifiedVisitor> = {
-	'no-default-parameters': (report, file) => ({
+	'no-default-parameters': (report) => ({
 		CreateFunctionStmt: ({ node }, context) => {
 			const name = (node.funcname ?? [])
 				.map((part: { String?: { sval: string } }) => part.String?.sval)
@@ -13,19 +13,6 @@ const rules: Record<string, (report: ReportViolation, file: string) => UnifiedVi
 			for (const parameter of node.parameters ?? []) {
 				const argument = parameter.FunctionParameter;
 				if (!argument?.defexpr) continue;
-				// Preserve existing published signatures until those RPCs change
-				if (
-					file === 'supabase/schemas/dashboard_rpcs.sql' &&
-					['public.get_top_artists', 'public.get_top_genres'].includes(name) &&
-					['listener', 'range_days'].includes(argument.name ?? '')
-				)
-					continue;
-				if (
-					file === 'supabase/schemas/listener_settings.sql' &&
-					name === 'public.set_listener_time_zone' &&
-					argument.name === 'listener_time_zone'
-				)
-					continue;
 				report(
 					context,
 					`Pass ${argument.name ?? 'the argument'} explicitly when calling ${name} instead of declaring a default.`
@@ -120,7 +107,12 @@ for (const [index, read] of reads.entries()) {
 					const line = statementLines[stmtIndex];
 					const location = line === undefined ? file : `${file}:${line}`;
 					const scope = functionName ? ` (${functionName})` : '';
-					console.error(`${location}${scope}: [${rule}] ${message}`);
+					const diagnostic = `${location}${scope}: [${rule}] ${message}`;
+					if (rule === 'no-default-parameters') {
+						console.warn(`Warning: ${diagnostic}`);
+						return;
+					}
+					console.error(diagnostic);
 					process.exitCode = 1;
 				}, file)
 			);

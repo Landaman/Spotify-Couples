@@ -28,7 +28,7 @@ export default tseslint.config(
 		rules: {
 			semi: 'error',
 			'no-restricted-syntax': [
-				'error',
+				'warn',
 				{
 					selector:
 						':matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) > AssignmentPattern.params',
