@@ -6,6 +6,7 @@
 	import * as Command from '#lib/components/ui/command/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { defaultListeningTimeZone } from '#lib/time-zone.js';
 	import { applyAction, enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -39,6 +40,16 @@
 	// A manual selection takes precedence when the initialization request completes
 	let draftTimeZone = $state<string>();
 	const timeZone = $derived(draftTimeZone ?? savedListeningTimeZone ?? detectedTimeZone ?? '');
+	let saving = $state(false);
+	const disabledReason = $derived(
+		saving
+			? 'Saving your time zone…'
+			: !timeZone
+				? 'Select a time zone first'
+				: timeZone === savedListeningTimeZone
+					? 'This time zone is already saved'
+					: undefined
+	);
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
 
 	/** Returns the location portion of an IANA identifier as a display label */
@@ -59,7 +70,7 @@
 	});
 </script>
 
-<section id="time-zone" aria-labelledby="time-zone-heading" class="mt-10 scroll-mt-24">
+<section id="time-zone" aria-labelledby="time-zone-heading">
 	<div class="mb-6">
 		<h2 id="time-zone-heading" class="text-xl font-semibold tracking-tight">Listening Time Zone</h2>
 		<p id="time-zone-hint" class="mt-2 text-sm text-muted-foreground">
@@ -83,7 +94,21 @@
 		</AlertDialog.Content>
 	</AlertDialog.Root>
 
-	<form method="post" action="?/saveTimeZone" use:enhance>
+	<form
+		method="post"
+		action="?/saveTimeZone"
+		use:enhance={({ cancel }) => {
+			if (disabledReason) return cancel();
+			saving = true;
+			return async ({ update }) => {
+				try {
+					await update();
+				} finally {
+					saving = false;
+				}
+			};
+		}}
+	>
 		<div class="flex max-w-88 items-center gap-2">
 			<input type="hidden" name="timeZone" value={timeZone} />
 			<Popover.Root bind:open={timeZoneOpen}>
@@ -137,7 +162,23 @@
 					</Command.Root>
 				</Popover.Content>
 			</Popover.Root>
-			<Button type="submit" disabled={!timeZone}>Save</Button>
+			{#if disabledReason}
+				<Tooltip.Provider>
+					<Tooltip.Root>
+						<Tooltip.Trigger>
+							{#snippet child({ props })}
+								<!-- svelte-ignore a11y_no_noninteractive_tabindex (Keyboard users need to focus the tooltip because the button is disabled) -->
+								<span {...props} tabindex="0" role="group" aria-label={disabledReason}>
+									<Button type="submit" disabled>Save</Button>
+								</span>
+							{/snippet}
+						</Tooltip.Trigger>
+						<Tooltip.Content>{disabledReason}</Tooltip.Content>
+					</Tooltip.Root>
+				</Tooltip.Provider>
+			{:else}
+				<Button type="submit">Save</Button>
+			{/if}
 		</div>
 	</form>
 </section>

@@ -15,7 +15,7 @@
 <section
 	id="delete-account"
 	aria-labelledby="delete-account-heading"
-	class="mt-10 scroll-mt-24 rounded-xl border border-destructive/40 bg-destructive/5 p-5 sm:p-6"
+	class="rounded-xl border border-destructive/40 bg-destructive/5 p-5 sm:p-6"
 >
 	<h2
 		id="delete-account-heading"

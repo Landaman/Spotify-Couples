@@ -15,7 +15,7 @@
 	let confirmOpen = $state(false);
 </script>
 
-<section {id} aria-labelledby="partner-heading" class="scroll-mt-24">
+<section {id} aria-labelledby="partner-heading">
 	<div class="mb-6">
 		<h2 id="partner-heading" class="text-xl font-semibold tracking-tight">Partner</h2>
 		<p class="mt-2 text-sm text-muted-foreground">
