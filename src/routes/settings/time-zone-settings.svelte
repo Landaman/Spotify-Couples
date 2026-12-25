@@ -7,11 +7,14 @@
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
-	import { defaultListeningTimeZone } from '#lib/time-zone.js';
+	import { defaultListeningTimeZone, formatTimeZoneLabel } from '#lib/time-zone.js';
 	import { applyAction, enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
+	import { SuggestTimeZoneSearchParameter } from './shared';
 
 	/** Data and form feedback for the Listening Time Zone section */
 	interface Props {
@@ -52,10 +55,17 @@
 	);
 	const timeZoneLabel = $derived(formatTimeZoneLabel(timeZone));
 
-	/** Returns the location portion of an IANA identifier as a display label */
-	function formatTimeZoneLabel(identifier: string): string {
-		return identifier.slice(identifier.lastIndexOf('/') + 1).replaceAll('_', ' ');
-	}
+	$effect(() => {
+		if (page.url.searchParams.get(SuggestTimeZoneSearchParameter) !== 'true') return;
+		if (browserTimeZone() === undefined) return;
+
+		// Consume the suggestion once so edits survive and reloads show the saved preference
+		if (detectedTimeZone) draftTimeZone = detectedTimeZone;
+		void goto(resolve('/settings#time-zone'), {
+			replace: true,
+			reset: false
+		});
+	});
 
 	/** Sets the draft time zone and returns focus to the picker */
 	async function selectTimeZone(value: string) {
