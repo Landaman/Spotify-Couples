@@ -70,7 +70,7 @@
 	});
 </script>
 
-<section id="time-zone" aria-labelledby="time-zone-heading" class="mt-16 scroll-mt-24">
+<section id="time-zone" aria-labelledby="time-zone-heading" class="mt-20 scroll-mt-24">
 	<div class="mb-6">
 		<h2 id="time-zone-heading" class="text-xl font-semibold tracking-tight">Listening Time Zone</h2>
 		<p id="time-zone-hint" class="mt-2 text-sm text-muted-foreground">
