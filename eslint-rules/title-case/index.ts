@@ -13,7 +13,7 @@ const rule: Rule.RuleModule = {
 		type: 'suggestion',
 		fixable: 'code',
 		schema: [],
-		messages: { casing: 'Use title case: “{{expected}}”' }
+		messages: { casing: 'Use title case: “{{expected}}”.' }
 	},
 	/** Create title visitors for the current ESLint context */
 	create(context) {

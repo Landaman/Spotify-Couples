@@ -32,7 +32,7 @@ export default tseslint.config(
 				{
 					selector:
 						':matches(FunctionDeclaration, FunctionExpression, ArrowFunctionExpression) > AssignmentPattern.params',
-					message: 'Pass an explicit argument instead of defaulting a parameter'
+					message: 'Pass an explicit argument instead of defaulting a parameter.'
 				}
 			],
 			'tailwindcss/no-custom-classname': [
