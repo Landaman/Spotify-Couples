@@ -96,26 +96,24 @@ for (const [index, read] of reads.entries()) {
 			}
 		}
 
-		// Keep historical migrations reproducible while enforcing new conventions going forward
+		// Report violations in existing migrations without requiring edits to deployed SQL
 		const historical =
 			file.startsWith('supabase/migrations/') &&
 			file <= 'supabase/migrations/20261212035000_name_authentication_exceptions.sql';
-		const visitors = Object.entries(rules)
-			.filter(([rule]) => !historical || rule === 'table-alias-length')
-			.map(([rule, createVisitor]) =>
-				createVisitor(({ stmtIndex, functionName }, message) => {
-					const line = statementLines[stmtIndex];
-					const location = line === undefined ? file : `${file}:${line}`;
-					const scope = functionName ? ` (${functionName})` : '';
-					const diagnostic = `${location}${scope}: [${rule}] ${message}`;
-					if (rule === 'no-default-parameters') {
-						console.warn(`Warning: ${diagnostic}`);
-						return;
-					}
-					console.error(diagnostic);
-					process.exitCode = 1;
-				}, file)
-			);
+		const visitors = Object.entries(rules).map(([rule, createVisitor]) =>
+			createVisitor(({ stmtIndex, functionName }, message) => {
+				const line = statementLines[stmtIndex];
+				const location = line === undefined ? file : `${file}:${line}`;
+				const scope = functionName ? ` (${functionName})` : '';
+				const diagnostic = `${location}${scope}: [${rule}] ${message}`;
+				if (historical || rule === 'no-default-parameters') {
+					console.warn(`Warning: ${diagnostic}`);
+					return;
+				}
+				console.error(diagnostic);
+				process.exitCode = 1;
+			}, file)
+		);
 		walk(parsed, visitors);
 	} catch (error) {
 		console.error(`${file}: Could not lint SQL: ${String(error)}`);
