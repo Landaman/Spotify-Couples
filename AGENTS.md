@@ -8,6 +8,9 @@ front/middleware layer. Most of the business logic should live in Supabase RPCs
 
 ## Supabase
 
+Supabase and SvelteKit deploy together. Update RPCs and their callers in the same
+change without compatibility code for staggered rollouts.
+
 When you make changes to the Supabase schema (`Supabase/schemas`), you should do
 the following:
 

@@ -19,7 +19,7 @@ const terminator = /[.!?:"'”]/;
  * @param after Whether a dynamic word follows the fragment
  * @returns The fragment with title capitalization
  */
-export function titleCase(text: string, before = false, after = false): string {
+export function titleCase(text: string, before: boolean, after: boolean): string {
 	let first = !before;
 	return text.replace(/\S+/gu, (token: string, start: number) => {
 		const initial = first;
