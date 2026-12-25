@@ -7,7 +7,9 @@ type ReportViolation = (context: WalkContext, message: string) => void;
 const rules: Record<string, (report: ReportViolation, file: string) => UnifiedVisitor> = {
 	'no-default-parameters': (report, file) => ({
 		CreateFunctionStmt: ({ node }, context) => {
-			const name = node.funcname.map((part) => part.String?.sval).join('.');
+			const name = (node.funcname ?? [])
+				.map((part: { String?: { sval: string } }) => part.String?.sval)
+				.join('.');
 			for (const parameter of node.parameters ?? []) {
 				const argument = parameter.FunctionParameter;
 				if (!argument?.defexpr) continue;
@@ -32,6 +34,34 @@ const rules: Record<string, (report: ReportViolation, file: string) => UnifiedVi
 		}
 	}),
 
+	'named-exceptions': (report, file) => ({
+		PLpgSQL_stmt_raise: ({ node }, context) => {
+			// PostgreSQL's ERROR level includes RAISE EXCEPTION and bare rethrows
+			if (
+				node.elog_level !== 21 ||
+				(!node.condname && !node.options && !node.params && node.message === undefined)
+			)
+				return;
+			if (node.message && /^[A-Z][a-zA-Z0-9]*$/.test(node.message) && !node.params?.length) return;
+			// These existing errors predate the named exception convention
+			if (
+				file === 'supabase/schemas/pairings.sql' &&
+				context.functionName === 'private.check_user_has_one_pairing' &&
+				node.message === 'UUID % already has a pairing'
+			)
+				return;
+			if (
+				file === 'supabase/schemas/user_spotify_tokens.sql' &&
+				context.functionName === 'public.process_spotify_refresh_token' &&
+				node.message === 'Account no longer exists'
+			)
+				return;
+			report(
+				context,
+				'Use a stable PascalCase exception name and put explanatory text in USING DETAIL.'
+			);
+		}
+	}),
 	'table-alias-length': (report) => ({
 		Alias: ({ node }, context) => {
 			const alias: string = node.aliasname;
