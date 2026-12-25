@@ -16,15 +16,13 @@
 	];
 	let activeSection = $state('partner');
 
-	/** Follows the section reaching the upper third of the viewport */
+	/** Tracks scroll progress because multiple anchors can land at the same scroll position */
 	function trackScroll() {
-		const atBottom =
-			window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
-		const current = sections.findLast(({ id }) => {
-			const section = document.getElementById(id);
-			return section && section.getBoundingClientRect().top <= window.innerHeight / 3;
-		});
-		activeSection = atBottom && window.scrollY > 0 ? 'delete-account' : (current?.id ?? 'partner');
+		const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+		if (scrollRange <= 0) return;
+
+		const progress = Math.min(1, Math.max(0, window.scrollY / scrollRange));
+		activeSection = sections[Math.round(progress * (sections.length - 1))].id;
 	}
 
 	/** Honors direct links even when multiple targets share the last scroll position */
