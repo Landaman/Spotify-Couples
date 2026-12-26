@@ -13,12 +13,8 @@
 	import PairingCompleteDialog from './pairing-complete-dialog.svelte';
 	import {
 		findTopListensDateRange,
-		isTopListensListener,
-		parseTopListensListener,
 		ShowPartnerSearchParameter,
-		TopListensDateRanges,
-		TopListensListener,
-		TopListensListeners
+		TopListensDateRanges
 	} from './shared';
 	import TopListensCard from './top-listens/top-listens-card.svelte';
 
@@ -51,13 +47,6 @@
 		partner
 	} = $derived(data);
 
-	/** Display labels for each Top Listens listener */
-	const listenerLabels: Record<TopListensListener, string> = $derived({
-		combined: 'Combined',
-		you: 'You',
-		partner: partner.name
-	});
-
 	/** Target of an in-progress dashboard navigation */
 	const pendingUrl = $derived(
 		navigating.type !== null && !navigating.shallow && navigating.to?.route.id === '/dashboard'
@@ -66,10 +55,6 @@
 	);
 	/** URL including a category selected through shallow navigation */
 	const dashboardUrl = $derived(page.shallow?.url ?? page.url);
-	/** Listener to show in the picker while results load */
-	const selectedListener = $derived(
-		pendingUrl ? parseTopListensListener(pendingUrl.searchParams.get('listener')) : data.listener
-	);
 	/** Date range to show in the picker while results load */
 	const selectedDateRange = $derived(
 		pendingUrl
@@ -77,20 +62,7 @@
 			: data.dateRange
 	);
 	/**
-	 * Change the selected listener while preserving the date range
-	 * @param listener - Selected listener from the menu
-	 * @returns Completion of the dashboard navigation
-	 */
-	async function selectListener(listener: string): Promise<void> {
-		if (!isTopListensListener(listener)) return;
-		const search = new SvelteURLSearchParams((pendingUrl ?? dashboardUrl).search);
-		if (listener === TopListensListener.combined) search.delete('listener');
-		else search.set('listener', listener);
-		await goto(resolve(`/dashboard?${search}`), { reset: false });
-	}
-
-	/**
-	 * Change the selected date range while preserving the listener
+	 * Change the selected date range while preserving the category
 	 * @param days - Number of days from the menu, or an empty string for all time
 	 * @returns Completion of the dashboard navigation
 	 */
@@ -108,35 +80,12 @@
 		<DropdownMenu.Root>
 			<DropdownMenu.Trigger
 				class={buttonVariants({ variant: 'outline', class: 'min-w-0 shrink' })}
-				aria-label={`Dashboard filters: ${listenerLabels[selectedListener]}, ${selectedDateRange.label}`}
+				aria-label={`Dashboard date range: ${selectedDateRange.label}`}
 			>
-				<span
-					class="flex min-w-0 flex-col items-start gap-x-1.5 leading-tight sm:flex-row sm:items-baseline"
-				>
-					<span class="max-w-full truncate">{listenerLabels[selectedListener]}</span>
-					<span aria-hidden="true" class="hidden text-muted-foreground sm:inline">·</span>
-					<span class="max-w-full truncate max-sm:text-xs max-sm:text-muted-foreground sm:shrink-0">
-						{selectedDateRange.label}
-					</span>
-				</span>
+				<span class="truncate">{selectedDateRange.label}</span>
 				<ChevronDown class="text-muted-foreground" />
 			</DropdownMenu.Trigger>
 			<DropdownMenu.Content align="end" class="w-48">
-				<DropdownMenu.Group>
-					<DropdownMenu.Label>Listener</DropdownMenu.Label>
-					<DropdownMenu.RadioGroup
-						aria-label="Listener"
-						value={selectedListener}
-						onValueChange={selectListener}
-					>
-						{#each TopListensListeners as listener (listener)}
-							<DropdownMenu.RadioItem value={listener} closeOnSelect>
-								<span class="truncate">{listenerLabels[listener]}</span>
-							</DropdownMenu.RadioItem>
-						{/each}
-					</DropdownMenu.RadioGroup>
-				</DropdownMenu.Group>
-				<DropdownMenu.Separator />
 				<DropdownMenu.Group>
 					<DropdownMenu.Label>Date Range</DropdownMenu.Label>
 					<!-- Radio items require a string value, so All Time uses an empty string -->
@@ -160,12 +109,11 @@
 		<ListeningTime
 			rangeDays={data.dateRange.days ?? null}
 			browserTimeZone={browserTimeZone() ?? data.estimatedBrowserTimeZone}
-			listener={data.listener}
 			partnerName={partner.name}
 		/>
 		<TopListensCard
 			{dashboardUrl}
-			filters={{ listener: data.listener, rangeDays: data.dateRange.days ?? null }}
+			rangeDays={data.dateRange.days ?? null}
 			disabled={pendingUrl !== null}
 			partnerName={partner.name}
 		/>
