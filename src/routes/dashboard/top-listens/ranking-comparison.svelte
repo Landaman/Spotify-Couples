@@ -265,7 +265,14 @@
 										</span>
 									</span>
 								</span>
-								<span class={['hidden font-semibold tabular-nums sm:block', countColor]}>
+								<!-- Balance the extra space after the left column’s ellipsis against the right column’s first letter -->
+								<span
+									class={[
+										'hidden font-semibold tabular-nums sm:block',
+										partner && 'mr-1.5',
+										countColor
+									]}
+								>
 									{entry.plays}
 								</span>
 							</button>
