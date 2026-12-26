@@ -133,9 +133,11 @@
 			</Chart.Container>
 		{/if}
 	</Card.Content>
-	<Card.Footer class={['h-5 gap-5 text-sm leading-5', result.error && 'invisible']}>
+	<Card.Footer
+		class={['min-h-5 flex-wrap gap-x-5 gap-y-2 text-sm leading-5', result.error && 'invisible']}
+	>
 		{#each series as { key, label, color } (key)}
-			<div class="flex min-w-0 items-center gap-2">
+			<div class="flex max-w-full min-w-0 items-center gap-2">
 				<span class="size-2 shrink-0 rounded-full" style:background={color}></span>
 				<span class="min-w-0 truncate text-muted-foreground">{label}</span>
 				{#if result.loading}

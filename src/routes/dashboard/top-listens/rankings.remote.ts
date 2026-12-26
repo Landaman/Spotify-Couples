@@ -85,3 +85,8 @@ export const getTopAlbums = query('unchecked', (filters: RankingFilters): Promis
 export const getTopGenres = query('unchecked', (filters: RankingFilters) =>
 	loadRanking('get_top_genres', filters)
 );
+
+/** Live results for one listener in the selected category */
+export type RankingQuery = ReturnType<
+	typeof getTopSongs | typeof getTopArtists | typeof getTopAlbums | typeof getTopGenres
+>;
