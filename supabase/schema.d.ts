@@ -257,6 +257,17 @@ export interface Database {
 					isSetofReturn: false;
 				};
 			};
+			get_timeline: {
+				Args: { before_id: string; before_time: string; range_days: number };
+				Returns: {
+					artist_names: string[];
+					occurred_at: string;
+					participants: Database['public']['Enums']['timeline_participants'];
+					picture_url: string;
+					play_id: string;
+					song_name: string;
+				}[];
+			};
 			get_top_albums: {
 				Args: { range_days: number };
 				Returns: {
@@ -316,6 +327,7 @@ export interface Database {
 			album_type: 'album' | 'single' | 'compilation';
 			listening_time_bucket: 'day' | 'month' | 'year';
 			listening_time_zone_action: 'refresh' | 'suggest' | 'unsupported' | 'unchanged';
+			timeline_participants: 'you' | 'partner' | 'both';
 		};
 		CompositeTypes: {
 			listener_settings_result: {
@@ -467,7 +479,8 @@ export const Constants = {
 			album_release_date_precision: ['year', 'month', 'day'],
 			album_type: ['album', 'single', 'compilation'],
 			listening_time_bucket: ['day', 'month', 'year'],
-			listening_time_zone_action: ['refresh', 'suggest', 'unsupported', 'unchanged']
+			listening_time_zone_action: ['refresh', 'suggest', 'unsupported', 'unchanged'],
+			timeline_participants: ['you', 'partner', 'both']
 		}
 	}
 } as const;

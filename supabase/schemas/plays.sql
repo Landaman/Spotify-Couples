@@ -8,6 +8,12 @@ CREATE TABLE public.plays (
 
 CREATE INDEX plays_user_id_idx ON public.plays (user_id);
 
+-- Seek directly to the next timeline page and break timestamp ties consistently
+CREATE INDEX plays_user_time_id_idx ON public.plays (user_id, played_date_time, id);
+
+-- Check earlier plays and nearby plays of the same track without scanning history
+CREATE INDEX plays_user_track_time_id_idx ON public.plays (user_id, track_id, played_date_time, id);
+
 -- Support time-filtered PostHog syncs independently of the user filter
 CREATE INDEX plays_played_date_time_idx ON public.plays (played_date_time);
 
