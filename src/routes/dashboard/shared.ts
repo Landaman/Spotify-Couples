@@ -1,37 +1,15 @@
-import type { Database, Enums } from '#supabase/schema.js';
+import type { Enums } from '#supabase/schema.js';
 
 export const ShowPartnerSearchParameter = 'showPartner';
 
-/** Listener accepted by the Top Listens RPC */
-export type TopListensListener = Enums<'top_listens_listener'>;
+/** Individual listeners compared in rank order */
+export const TopListensListeners = [
+	'you',
+	'partner'
+] as const satisfies readonly Enums<'top_listens_listener'>[];
 
-/** Runtime enum values checked against the generated database enum */
-export const TopListensListener = {
-	combined: 'combined',
-	you: 'you',
-	partner: 'partner'
-} as const satisfies { [Listener in TopListensListener]: Listener };
-
-/** Values used to populate the listener selector */
-export const TopListensListeners = Object.values(TopListensListener);
-
-/**
- * Check whether a URL or selector value names a supported listener
- * @param value - Raw value from the URL or selector
- * @returns Whether the value belongs to the Top Listens listener enum
- */
-export function isTopListensListener(value: string | null): value is TopListensListener {
-	return TopListensListeners.some((listener) => listener === value);
-}
-
-/**
- * Read a dashboard listener from its URL parameter
- * @param value - Raw listener from the URL
- * @returns The requested listener or Combined by default
- */
-export function parseTopListensListener(value: string | null): TopListensListener {
-	return isTopListensListener(value) ? value : TopListensListener.combined;
-}
+/** Listener whose plays determine an individual ranking */
+export type TopListensListener = (typeof TopListensListeners)[number];
 
 /** Date ranges for ranking recorded plays, with All Time as the default */
 export const TopListensDateRanges = [
@@ -86,9 +64,3 @@ export interface RankingFilters {
 	/** Number of days to include, or null for all time */
 	rangeDays: number | null;
 }
-
-/** Play counts returned by every ranking RPC */
-export type RankingPlays = Pick<
-	Database['public']['Functions']['get_top_songs']['Returns'][number],
-	'plays' | 'user_plays' | 'partner_plays'
->;

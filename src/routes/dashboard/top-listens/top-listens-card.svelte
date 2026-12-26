@@ -12,27 +12,25 @@
 		isTopListensCategory,
 		parseTopListensCategory,
 		TopListensCategories,
-		type RankingFilters,
+		TopListensListeners,
 		type TopListensCategory
 	} from '../shared';
-	import ArtworkRankings from './artwork-rankings.svelte';
-	import GenreRankings from './genre-rankings.svelte';
+	import RankingComparison from './ranking-comparison.svelte';
 	import { getTopAlbums, getTopArtists, getTopGenres, getTopSongs } from './rankings.remote';
-	import SongRankings from './song-rankings.svelte';
 
 	/** Selection and dashboard-wide filters for the card */
 	interface Props {
 		/** Current dashboard URL, including shallow category changes */
 		dashboardUrl: ReadonlyURL;
-		/** Listener and date range for the ranking */
-		filters: RankingFilters;
+		/** Number of days to include, or null for all time */
+		rangeDays: number | null;
 		/** Whether a dashboard-wide filter change is in flight */
 		disabled: boolean;
-		/** Name shown in the Combined play breakdown */
+		/** Name of the other listener */
 		partnerName: string;
 	}
 
-	const { dashboardUrl, filters, disabled, partnerName }: Props = $props();
+	const { dashboardUrl, rangeDays, disabled, partnerName }: Props = $props();
 	const category = $derived(parseTopListensCategory(dashboardUrl.searchParams.get('category')));
 	const title = $derived(`Top ${TopListensCategories[category]}`);
 	const rankings = {
@@ -41,6 +39,13 @@
 		album: getTopAlbums,
 		genre: getTopGenres
 	};
+
+	const queries = $derived(
+		TopListensListeners.map((listener) => ({
+			listener,
+			query: rankings[category]({ listener, rangeDays })
+		}))
+	);
 
 	/**
 	 * Change this card's category while preserving the dashboard filters
@@ -63,17 +68,18 @@
 
 		// Refresh a previously viewed category without repeating a request already in flight
 		untrack(() => {
-			const result = rankings[category](filters);
-			if (!result.loading && (result.ready || result.error)) {
-				// The table displays failures through the query’s error state
-				void result.refresh().catch(() => undefined);
+			for (const { query: result } of queries) {
+				if (!result.loading && (result.ready || result.error)) {
+					// The comparison displays failures through the query’s error state
+					void result.refresh().catch(() => undefined);
+				}
 			}
 		});
 	});
 </script>
 
 <Card.Root class="w-full bg-background">
-	<Card.Header>
+	<Card.Header class="max-sm:px-4">
 		<h2 class="text-xl font-semibold tracking-tight">
 			<Select.Root type="single" value={category} onValueChange={selectCategory} {disabled}>
 				<SelectPrimitive.Trigger
@@ -91,25 +97,9 @@
 			</Select.Root>
 		</h2>
 	</Card.Header>
-	<Card.Content>
-		{#if category === 'song'}
-			<SongRankings query={rankings.song(filters)} listener={filters.listener} {partnerName} />
-		{:else if category === 'artist'}
-			<ArtworkRankings
-				query={rankings.artist(filters)}
-				name="Artist"
-				listener={filters.listener}
-				{partnerName}
-			/>
-		{:else if category === 'album'}
-			<ArtworkRankings
-				query={rankings.album(filters)}
-				name="Album"
-				listener={filters.listener}
-				{partnerName}
-			/>
-		{:else}
-			<GenreRankings query={rankings.genre(filters)} listener={filters.listener} {partnerName} />
-		{/if}
+	<Card.Content class="max-sm:px-4">
+		{#key `${category}-${rangeDays}`}
+			<RankingComparison {queries} {category} {partnerName} />
+		{/key}
 	</Card.Content>
 </Card.Root>
