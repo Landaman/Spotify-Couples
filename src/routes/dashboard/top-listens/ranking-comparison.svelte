@@ -44,7 +44,6 @@
 						? entry.picture_url
 						: null,
 			artists: 'artists' in item ? item.artists.map((artist) => artist.name).join(', ') : '',
-			album: 'album' in item ? item.album.name : '',
 			plays: entry.plays,
 			you: entry.user_plays,
 			partner: entry.partner_plays
@@ -217,32 +216,17 @@
 	{/each}
 </div>
 
-<div role="status" class="text-xs wrap-anywhere text-muted-foreground sm:text-sm">
+<div role="status" class="sr-only">
 	{#if selected}
-		<div class="border-t pt-3">
-			<strong class={['text-foreground', category === 'genre' && 'capitalize']}>
-				{selected.name}
-			</strong>
-			{#if selected.artists}
-				· {selected.artists}{/if}
-			{#if selected.album}
-				· {selected.album}{/if}
-			<div class="mt-1">
-				You {selected.you}
-				{selected.you === 1 ? 'play' : 'plays'} · {partnerName}
-				{selected.partner}
-				{selected.partner === 1 ? 'play' : 'plays'}
-				{#if selectedMatch}
-					· #{selectedMatch.from + 1} for you · #{selectedMatch.to + 1} for {partnerName}
-				{:else if ready}
-					· Only in {listeners[0].entries.includes(selected) ? 'your' : `${partnerName}’s`} top five
-				{/if}
-			</div>
-		</div>
-	{:else if listeners.some((l) => l.entries.length)}
-		<p class="border-t pt-3">
-			Select {category === 'artist' || category === 'album' ? 'an' : 'a'}
-			{category} to {matches.length ? 'trace it and see' : 'see'} both play counts.
-		</p>
+		{selected.name}. You {selected.you}
+		{selected.you === 1 ? 'play' : 'plays'}.
+		{partnerName}
+		{selected.partner}
+		{selected.partner === 1 ? 'play' : 'plays'}.
+		{#if selectedMatch}
+			Rank {selectedMatch.from + 1} for you, rank {selectedMatch.to + 1} for {partnerName}.
+		{:else if ready}
+			Only in {listeners[0].entries.includes(selected) ? 'your' : `${partnerName}’s`} top five.
+		{/if}
 	{/if}
 </div>
