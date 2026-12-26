@@ -170,8 +170,9 @@
 								aria-label={`${label}, rank ${rank + 1}, ${entry.name}${entry.artists ? ', ' + entry.artists : ''}, ${count}`}
 								onclick={() => (selectedId = selectedId === entry.id ? undefined : entry.id)}
 								class={[
-									'flex h-16 w-full cursor-pointer items-center gap-1.5 rounded-md text-left transition-opacity hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring sm:gap-2.5',
+									'flex h-16 w-full cursor-pointer items-center gap-1.5 rounded-md text-left hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring motion-safe:transition-[opacity,padding] motion-safe:duration-250 motion-safe:ease-out sm:gap-2.5',
 									partner && 'flex-row-reverse text-right',
+									!active && (partner ? 'sm:pl-6 lg:pl-10' : 'sm:pr-6 lg:pr-10'),
 									selected &&
 										selected.id !== entry.id &&
 										'opacity-40 hover:opacity-100 focus-visible:opacity-100'
