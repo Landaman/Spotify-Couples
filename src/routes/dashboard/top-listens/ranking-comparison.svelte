@@ -147,7 +147,13 @@
 				{/if}
 			</div>
 		{/if}
-		<div class={['min-w-0', partner && 'text-right']}>
+		<div
+			class={[
+				'min-w-0',
+				partner && 'text-right',
+				ready && !entries.length && listeners.some((side) => side.entries.length) && 'self-center'
+			]}
+		>
 			<div role="status" class={[pending && 'sr-only', 'text-xs text-muted-foreground sm:text-sm']}>
 				{#if message}<span class="sr-only">{label}: </span>{message}{/if}
 			</div>
@@ -216,7 +222,7 @@
 												active ? 'motion-safe:delay-100' : 'opacity-0'
 											]}
 										>
-											{entry.artists || `Rank ${rank + 1}`}
+											{entry.artists}
 										</span>
 										<span
 											class={[
