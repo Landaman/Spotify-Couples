@@ -168,6 +168,7 @@
 				<ol aria-label={`${label} · Top ${TopListensCategories[category]}`}>
 					{#each entries as entry, rank (entry.id)}
 						{@const active = selected?.id === entry.id}
+						{@const nameOnly = category === 'artist' || category === 'genre'}
 						{@const count = `${entry.plays} ${entry.plays === 1 ? 'play' : 'plays'}`}
 						<li>
 							<button
@@ -198,6 +199,7 @@
 									<span
 										class={[
 											'block text-xs font-semibold sm:text-sm',
+											nameOnly && 'max-sm:hidden',
 											active ? 'max-sm:line-clamp-2 max-sm:wrap-anywhere sm:truncate' : 'truncate',
 											category === 'genre' && 'capitalize'
 										]}
@@ -213,21 +215,39 @@
 									<span
 										class={[
 											'@container flex items-center gap-1 overflow-hidden text-[11px] sm:hidden',
-											partner && 'flex-row-reverse'
+											partner && 'flex-row-reverse',
+											nameOnly && 'relative h-8'
 										]}
 									>
-										<span
-											class={[
-												'flex-1 truncate text-muted-foreground motion-safe:transition-opacity motion-safe:duration-100',
-												active ? 'motion-safe:delay-100' : 'opacity-0'
-											]}
-										>
-											{entry.artists}
-										</span>
+										{#if nameOnly}
+											<span
+												class={[
+													'text-xs font-semibold motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out',
+													category === 'genre' && 'capitalize',
+													active
+														? 'line-clamp-2 flex-1 wrap-anywhere'
+														: 'absolute inset-x-0 -translate-y-2 truncate'
+												]}
+											>
+												{entry.name}
+											</span>
+										{:else}
+											<span
+												class={[
+													'flex-1 truncate text-muted-foreground motion-safe:transition-opacity motion-safe:duration-100',
+													active ? 'motion-safe:delay-100' : 'opacity-0'
+												]}
+											>
+												{entry.artists}
+											</span>
+										{/if}
 										<span
 											class={[
 												'flex shrink-0 tabular-nums motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out',
 												countColor,
+												nameOnly &&
+													!active &&
+													(partner ? 'mr-auto translate-y-2' : 'ml-auto translate-y-2'),
 												!active &&
 													(partner
 														? 'translate-x-[calc(100cqi-100%)]'
