@@ -16,6 +16,7 @@
 		ShowPartnerSearchParameter,
 		TopListensDateRanges
 	} from './shared';
+	import Timeline from './timeline/timeline.svelte';
 	import TopListensCard from './top-listens/top-listens-card.svelte';
 
 	const browserTimeZone = getBrowserTimeZone();
@@ -117,5 +118,12 @@
 			disabled={pendingUrl !== null}
 			partnerName={partner.name}
 		/>
+		{#key data.dateRange.label}
+			<Timeline
+				rangeDays={data.dateRange.days ?? null}
+				partnerName={partner.name}
+				rangeLabel={data.dateRange.label}
+			/>
+		{/key}
 	</div>
 </PageLayout>
