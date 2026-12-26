@@ -4,7 +4,6 @@
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { Text as ChartText, LineChart } from 'layerchart';
 	import type { ComponentProps } from 'svelte';
-	import { TopListensListener } from '../shared';
 	import { getListeningTime } from './listening-time.remote';
 	import { ListeningTimeBucketFormats } from './shared';
 
@@ -14,23 +13,17 @@
 		rangeDays: number | null;
 		/** Browser time zone used to group plays into calendar buckets */
 		browserTimeZone: string;
-		/** Dashboard listener selection */
-		listener: TopListensListener;
 		/** Name of the other listener */
 		partnerName: string;
 	}
 
-	const { rangeDays, browserTimeZone, listener, partnerName }: Props = $props();
+	const { rangeDays, browserTimeZone, partnerName }: Props = $props();
 	const result = $derived(getListeningTime({ rangeDays, browserTimeZone }));
 	const data = $derived(result.current?.buckets ?? []);
-	const series = $derived(
-		(
-			[
-				{ key: 'you', label: 'You', color: 'var(--color-teal-600)' },
-				{ key: 'partner', label: partnerName, color: 'var(--color-indigo-500)' }
-			] as const
-		).filter(({ key }) => listener === 'combined' || key === listener)
-	);
+	const series = $derived([
+		{ key: 'you', label: 'You', color: 'var(--color-teal-600)' },
+		{ key: 'partner', label: partnerName, color: 'var(--color-indigo-500)' }
+	] satisfies { key: 'you' | 'partner'; label: string; color: string }[]);
 	const points = $derived(
 		data.map(({ user_duration_ms, partner_duration_ms }, index) => ({
 			index,
@@ -140,9 +133,11 @@
 			</Chart.Container>
 		{/if}
 	</Card.Content>
-	<Card.Footer class={['h-5 gap-5 text-sm leading-5', result.error && 'invisible']}>
+	<Card.Footer
+		class={['min-h-5 flex-wrap gap-x-5 gap-y-2 text-sm leading-5', result.error && 'invisible']}
+	>
 		{#each series as { key, label, color } (key)}
-			<div class="flex min-w-0 items-center gap-2">
+			<div class="flex max-w-full min-w-0 items-center gap-2">
 				<span class="size-2 shrink-0 rounded-full" style:background={color}></span>
 				<span class="min-w-0 truncate text-muted-foreground">{label}</span>
 				{#if result.loading}

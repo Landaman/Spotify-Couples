@@ -1,37 +1,13 @@
-import type { Database, Enums } from '#supabase/schema.js';
-
 export const ShowPartnerSearchParameter = 'showPartner';
 
-/** Listener accepted by the Top Listens RPC */
-export type TopListensListener = Enums<'top_listens_listener'>;
+/** Classes that identify each listener in the rankings */
+export const ListenerColors = {
+	you: { dot: 'bg-teal-600', count: 'text-teal-700 dark:text-teal-400' },
+	partner: { dot: 'bg-indigo-500', count: 'text-indigo-600 dark:text-indigo-400' }
+} as const;
 
-/** Runtime enum values checked against the generated database enum */
-export const TopListensListener = {
-	combined: 'combined',
-	you: 'you',
-	partner: 'partner'
-} as const satisfies { [Listener in TopListensListener]: Listener };
-
-/** Values used to populate the listener selector */
-export const TopListensListeners = Object.values(TopListensListener);
-
-/**
- * Check whether a URL or selector value names a supported listener
- * @param value - Raw value from the URL or selector
- * @returns Whether the value belongs to the Top Listens listener enum
- */
-export function isTopListensListener(value: string | null): value is TopListensListener {
-	return TopListensListeners.some((listener) => listener === value);
-}
-
-/**
- * Read a dashboard listener from its URL parameter
- * @param value - Raw listener from the URL
- * @returns The requested listener or Combined by default
- */
-export function parseTopListensListener(value: string | null): TopListensListener {
-	return isTopListensListener(value) ? value : TopListensListener.combined;
-}
+/** Side of the comparison: the viewer or their partner */
+export type Listener = keyof typeof ListenerColors;
 
 /** Date ranges for ranking recorded plays, with All Time as the default */
 export const TopListensDateRanges = [
@@ -78,17 +54,3 @@ export function isTopListensCategory(value: string | null): value is TopListensC
 export function parseTopListensCategory(value: string | null): TopListensCategory {
 	return isTopListensCategory(value) ? value : 'song';
 }
-
-/** Date and listener sent to a ranking query */
-export interface RankingFilters {
-	/** Listener whose plays determine the ranking */
-	listener: TopListensListener;
-	/** Number of days to include, or null for all time */
-	rangeDays: number | null;
-}
-
-/** Play counts returned by every ranking RPC */
-export type RankingPlays = Pick<
-	Database['public']['Functions']['get_top_songs']['Returns'][number],
-	'plays' | 'user_plays' | 'partner_plays'
->;

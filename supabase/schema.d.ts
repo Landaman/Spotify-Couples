@@ -258,43 +258,47 @@ export interface Database {
 				};
 			};
 			get_top_albums: {
-				Args: { listener: Database['public']['Enums']['top_listens_listener']; range_days: number };
+				Args: { range_days: number };
 				Returns: {
 					id: string;
 					name: string;
 					partner_plays: number;
+					partner_rank: number;
 					picture_url: string;
-					plays: number;
 					user_plays: number;
+					user_rank: number;
 				}[];
 			};
 			get_top_artists: {
-				Args: { listener: Database['public']['Enums']['top_listens_listener']; range_days: number };
+				Args: { range_days: number };
 				Returns: {
 					id: string;
 					name: string;
 					partner_plays: number;
+					partner_rank: number;
 					picture_url: string;
-					plays: number;
 					user_plays: number;
+					user_rank: number;
 				}[];
 			};
 			get_top_genres: {
-				Args: { listener: Database['public']['Enums']['top_listens_listener']; range_days: number };
+				Args: { range_days: number };
 				Returns: {
 					name: string;
 					partner_plays: number;
-					plays: number;
+					partner_rank: number;
 					user_plays: number;
+					user_rank: number;
 				}[];
 			};
 			get_top_songs: {
-				Args: { listener: Database['public']['Enums']['top_listens_listener']; range_days: number };
+				Args: { range_days: number };
 				Returns: {
 					partner_plays: number;
-					plays: number;
+					partner_rank: number;
 					track: Database['public']['CompositeTypes']['top_songs_track'];
 					user_plays: number;
+					user_rank: number;
 				}[];
 			};
 			observe_listener_time_zone: {
@@ -312,7 +316,6 @@ export interface Database {
 			album_type: 'album' | 'single' | 'compilation';
 			listening_time_bucket: 'day' | 'month' | 'year';
 			listening_time_zone_action: 'refresh' | 'suggest' | 'unsupported' | 'unchanged';
-			top_listens_listener: 'combined' | 'you' | 'partner';
 		};
 		CompositeTypes: {
 			listener_settings_result: {
@@ -464,8 +467,7 @@ export const Constants = {
 			album_release_date_precision: ['year', 'month', 'day'],
 			album_type: ['album', 'single', 'compilation'],
 			listening_time_bucket: ['day', 'month', 'year'],
-			listening_time_zone_action: ['refresh', 'suggest', 'unsupported', 'unchanged'],
-			top_listens_listener: ['combined', 'you', 'partner']
+			listening_time_zone_action: ['refresh', 'suggest', 'unsupported', 'unchanged']
 		}
 	}
 } as const;
