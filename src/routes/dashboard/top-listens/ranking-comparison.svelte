@@ -161,11 +161,12 @@
 			{:else if entries.length}
 				<ol aria-label={`${label} · Top ${TopListensCategories[category]}`}>
 					{#each entries as entry, rank (entry.id)}
+						{@const active = selected?.id === entry.id}
 						{@const count = `${entry.plays} ${entry.plays === 1 ? 'play' : 'plays'}`}
 						<li>
 							<button
 								type="button"
-								aria-pressed={selected?.id === entry.id}
+								aria-pressed={active}
 								aria-label={`${label}, rank ${rank + 1}, ${entry.name}${entry.artists ? ', ' + entry.artists : ''}, ${count}`}
 								onclick={() => (selectedId = selectedId === entry.id ? undefined : entry.id)}
 								class={[
@@ -189,7 +190,8 @@
 								<span class="min-w-0 flex-1">
 									<span
 										class={[
-											'block truncate text-xs font-semibold sm:text-sm',
+											'block text-xs font-semibold sm:text-sm',
+											active ? 'max-sm:line-clamp-2 max-sm:wrap-anywhere sm:truncate' : 'truncate',
 											category === 'genre' && 'capitalize'
 										]}
 									>
@@ -200,8 +202,40 @@
 											{entry.artists}
 										</span>
 									{/if}
-									<span class={['block text-[11px] tabular-nums sm:hidden', countColor]}>
-										{count}
+									<!-- Slide across the available width in either direction, accounting for the count's own width -->
+									<span
+										class={[
+											'@container flex items-center gap-1 overflow-hidden text-[11px] sm:hidden',
+											partner && 'flex-row-reverse'
+										]}
+									>
+										<span
+											class={[
+												'flex-1 truncate text-muted-foreground motion-safe:transition-opacity motion-safe:duration-100',
+												active ? 'motion-safe:delay-100' : 'opacity-0'
+											]}
+										>
+											{entry.artists || `Rank ${rank + 1}`}
+										</span>
+										<span
+											class={[
+												'flex shrink-0 tabular-nums motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out',
+												countColor,
+												!active &&
+													(partner
+														? 'translate-x-[calc(100cqi-100%)]'
+														: 'translate-x-[calc(100%-100cqi)]')
+											]}
+										>
+											{entry.plays}<span
+												class={[
+													'overflow-hidden whitespace-pre motion-safe:transition-[max-width,opacity] motion-safe:duration-150',
+													active ? 'max-w-0 opacity-0' : 'max-w-[3em]'
+												]}
+											>
+												{entry.plays === 1 ? ' play' : ' plays'}
+											</span>
+										</span>
 									</span>
 								</span>
 								<span class={['hidden font-semibold tabular-nums sm:block', countColor]}>
