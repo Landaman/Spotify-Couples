@@ -2,7 +2,7 @@ import { posthog } from '#lib/analytics/analytics.server.js';
 import type { Database, Tables } from '#supabase/schema.js';
 import { getRequestEvent, query } from '$app/server';
 import { error } from '@sveltejs/kit';
-import { isTopListensListener, TopListensDateRanges, type RankingFilters } from '../shared';
+import { TopListensDateRanges, TopListensListeners, type RankingFilters } from '../shared';
 
 /** RPCs that accept the dashboard’s listener and date filters */
 type RankingRpc = 'get_top_songs' | 'get_top_artists' | 'get_top_albums' | 'get_top_genres';
@@ -21,7 +21,7 @@ async function loadRanking<Rpc extends RankingRpc>(rpc: Rpc, filters: RankingFil
 
 	if (
 		!filters ||
-		!isTopListensListener(filters.listener) ||
+		!TopListensListeners.includes(filters.listener) ||
 		!TopListensDateRanges.some(({ days }) => (days ?? null) === filters.rangeDays)
 	) {
 		error(400, 'Invalid Top Listens filters');

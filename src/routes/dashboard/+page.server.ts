@@ -3,7 +3,7 @@ import { parseTimeZone } from '#lib/time-zone.js';
 import { redirect } from '@sveltejs/kit';
 import { BrowserTimeZoneCookie } from '../shared';
 import type { PageServerLoad } from './$types';
-import { findTopListensDateRange, parseTopListensListener } from './shared';
+import { findTopListensDateRange } from './shared';
 
 export const load: PageServerLoad = async (event) => {
 	const {
@@ -23,17 +23,15 @@ export const load: PageServerLoad = async (event) => {
 		throw redirect(303, '/signup'); // If the user doesn't have a partner, redirect to signup to get them a partner
 	}
 
-	const listener = parseTopListensListener(url.searchParams.get('listener'));
-
 	const dateRange = findTopListensDateRange(url.searchParams.get('range'));
-	if (!dateRange) {
-		const allTime = new URL(url.href);
-		allTime.searchParams.delete('range');
-		redirect(303, allTime);
+	if (!dateRange || url.searchParams.has('listener')) {
+		const canonical = new URL(url.href);
+		canonical.searchParams.delete('listener');
+		if (!dateRange) canonical.searchParams.delete('range');
+		redirect(303, canonical);
 	}
 
 	return {
-		listener,
 		dateRange,
 		session,
 		partner,
