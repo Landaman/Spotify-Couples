@@ -41,6 +41,8 @@
 	/** Artists and genres have no second line, so their name moves beside the count */
 	const nameOnly = $derived(category === 'artist' || category === 'genre');
 	const count = $derived(`${entry.plays} ${entry.plays === 1 ? 'play' : 'plays'}`);
+	/** Shared timing for the count's slide between its idle and selected positions */
+	const slide = 'motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out';
 </script>
 
 <button
@@ -98,31 +100,49 @@
 					{entry.name}
 				</span>
 			{:else}
+				<!-- Fade in after the count passes, but clear immediately so the returning count never overlaps -->
 				<span
 					class={[
-						'flex-1 truncate text-muted-foreground motion-safe:transition-opacity motion-safe:duration-100',
-						active ? 'motion-safe:delay-100' : 'opacity-0'
+						'flex-1 truncate text-muted-foreground',
+						active
+							? 'motion-safe:transition-opacity motion-safe:delay-150 motion-safe:duration-100'
+							: 'opacity-0'
 					]}
 				>
 					{entry.artists}
 				</span>
 			{/if}
+			<!--
+				Animate only translate and opacity so the number and label stay together when the page is busy.
+				The hidden number reserves the selected width, letting the label sit outside the layout.
+			-->
 			<span
 				class={[
-					'flex shrink-0 tabular-nums motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out',
+					'relative shrink-0 tabular-nums',
 					ListenerColors[listener].count,
-					nameOnly && !active && (partner ? 'mr-auto translate-y-2' : 'ml-auto translate-y-2'),
-					!active &&
-						(partner ? 'translate-x-[calc(100cqi-100%)]' : 'translate-x-[calc(100%-100cqi)]')
+					nameOnly && !active && (partner ? 'mr-auto' : 'ml-auto'),
+					!partner && slide,
+					!partner && !active && 'translate-x-[calc(100%-100cqi)]',
+					!partner && nameOnly && !active && 'translate-y-2'
 				]}
 			>
-				{entry.plays}<span
+				<span class="invisible">{entry.plays}</span>
+				<span
 					class={[
-						'overflow-hidden whitespace-pre motion-safe:transition-[max-width,opacity] motion-safe:duration-150',
-						active ? 'max-w-0 opacity-0' : 'max-w-[3em]'
+						'absolute top-0 left-0 whitespace-pre',
+						partner && slide,
+						partner && !active && 'translate-x-[calc(100cqi-100%)]',
+						partner && nameOnly && !active && 'translate-y-2'
 					]}
 				>
-					{entry.plays === 1 ? ' play' : ' plays'}
+					{entry.plays}<span
+						class={[
+							'motion-safe:transition-opacity motion-safe:duration-250 motion-safe:ease-out',
+							active && 'opacity-0'
+						]}
+					>
+						{entry.plays === 1 ? ' play' : ' plays'}
+					</span>
 				</span>
 			</span>
 		</span>
