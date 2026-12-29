@@ -6,7 +6,8 @@ CREATE TABLE public.plays (
   user_id uuid NOT NULL REFERENCES auth.users (id) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
-CREATE INDEX plays_user_id_idx ON public.plays (user_id);
+-- Find a listener's plays by time, including their first recorded play
+CREATE INDEX plays_user_id_played_date_time_idx ON public.plays (user_id, played_date_time);
 
 -- Support time-filtered PostHog syncs independently of the user filter
 CREATE INDEX plays_played_date_time_idx ON public.plays (played_date_time);

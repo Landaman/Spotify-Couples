@@ -5,7 +5,7 @@
 	import { Text as ChartText, LineChart } from 'layerchart';
 	import type { ComponentProps } from 'svelte';
 	import { getListeningTime } from './listening-time.remote';
-	import { ListeningTimeBucketFormats } from './shared';
+	import { getListeningTimeSeries, ListeningTimeBucketFormats } from './shared';
 
 	/** Dashboard filters and display name for the listening time card */
 	interface Props {
@@ -20,10 +20,7 @@
 	const { rangeDays, browserTimeZone, partnerName }: Props = $props();
 	const result = $derived(getListeningTime({ rangeDays, browserTimeZone }));
 	const data = $derived(result.current?.buckets ?? []);
-	const series = $derived([
-		{ key: 'you', label: 'You', color: 'var(--color-teal-600)' },
-		{ key: 'partner', label: partnerName, color: 'var(--color-indigo-500)' }
-	] satisfies { key: 'you' | 'partner'; label: string; color: string }[]);
+	const series = $derived(getListeningTimeSeries(partnerName));
 	const points = $derived(
 		data.map(({ user_duration_ms, partner_duration_ms }, index) => ({
 			index,
